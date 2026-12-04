@@ -11,9 +11,10 @@ for 3D printing.
 
 1. Download `curve-generator-<version>.zip` from the [latest release](../../releases/latest).
 2. In SolidCraft: **Plugins ▸ Install plugin…** and pick the zip. It asks for no files, no network
-   and no clock, only ordinary modelling commands.
+   and no clock: only ordinary modelling commands, its own data in the design (each texture's
+   settings) and your last-used settings.
 
-You need SolidCraft 0.54 or newer.
+You need SolidCraft 0.54.1 or newer.
 
 ## Use
 
@@ -36,6 +37,19 @@ pattern.
 
 Each pattern adds its own settings: Drops, Ring spread and Drop points for Raindrops; Direction,
 Choppiness and Swell mix for Ocean waves; Wind direction, Steepness and Branching for Wind on sand.
+
+### Edit a texture later
+
+Every texture keeps its settings in the design. The **Textures** panel lists them: pick one and press
+**Edit** (or double-click it) and its dialog opens with the settings it was made with.
+Change anything and apply: the texture is rebuilt where it was in the timeline, on the same face,
+area and drop points. If features come after it, the dialog warns you, since they are rebuilt on
+the new texture and may need fixing. One Undo puts everything back.
+
+Closed the panel? Choose **- Textures panel -** at the end of the **Patterns** menu.
+
+Each dialog also opens with the settings you last used for that pattern. (Scripts and agents that
+leave a setting out get the last-used value too; pass every setting for repeatable results.)
 
 After each build the plugin reports the smallest hollow radius, the steepest slope, the depth range
 and the volume removed or added, so you can check it against your bit, nozzle or resin.

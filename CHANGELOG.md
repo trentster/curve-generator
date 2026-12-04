@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.10
+- Edit textures later: a Textures panel lists every texture in the design; double-click one to open its dialog with the settings it was made with, change them and rebuild it in place (same face, area and drop points). The dialog warns when later features may be affected.
+- The Textures panel can be reopened from "- Textures panel -" at the end of the Patterns menu.
+- Each pattern's dialog opens with the settings you last used.
+- Timeline folders are named after the texture (Raindrops 1, Ocean waves 2, …).
+- Needs SolidCraft 0.54.1 or newer.
+
 ## 0.3.1
 - The Plugins menu reads Curve Generator ▸ Patterns ▸ … instead of repeating the plugin's name.
 

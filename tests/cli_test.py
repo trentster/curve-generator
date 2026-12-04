@@ -19,7 +19,11 @@ failed = False
 def run(steps):
     script, out = os.path.join(TMP, "s.json"), os.path.join(TMP, "o.json")
     json.dump(steps, open(script, "w"))
-    p = subprocess.run([CLI, "run", script, "--results", "--quiet", "--json-out", out], capture_output=True, text=True)
+    if os.path.exists(out):
+        os.remove(out)
+    # a fresh settings folder per run, so settings remembered by one case never fill in another's
+    env = dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=tempfile.mkdtemp(prefix="cg-settings-"))
+    p = subprocess.run([CLI, "run", script, "--results", "--quiet", "--json-out", out], capture_output=True, text=True, env=env)
     res = json.load(open(out)) if os.path.exists(out) else None
     if p.returncode != 0:
         return None, (p.stderr[-1500:] + p.stdout[-500:])
@@ -110,7 +114,74 @@ def area_cases():
     case("drop points", {"pattern": "raindrops", "target": face, "region": pond, "drop_points": pts, "border_fade": 4}, setup=lid, start_volume=v0)
 
 
+def result_of(step):
+    out = step.get("result", step) if isinstance(step, dict) else step
+    return json.loads(out) if isinstance(out, str) else out
+
+
+def edit_case(label, first, second, setup, start_volume, body):
+    """Make a texture, add a later feature, then edit the texture: it must be rebuilt in place,
+    keep its face and area, and leave one closed solid with the edited texture's volume."""
+    later = {"command": "solid.box", "params": {"length": 8, "width": 8, "height": 8, "center": [300, 0, 4], "name": "Later box"}}
+    store = {"command": "storage.get", "params": {"plugin": "curve-generator"}}
+    tl = {"command": "document.inspect", "params": {"measure": False, "sketches": False, "timeline": "summary", "bodies": False}}
+    steps = setup + [plug(first), later, plug(dict(second, replace="CG1")), {"command": "inspect.measure", "params": {}}, tl, store]
+    res, err = run(steps)
+    if err:
+        check(label, False, "run failed: " + err.replace("\n", " ")[:600])
+        return
+    n = len(setup)
+    out = result_of(res[n + 2])
+    m, t, st = res[n + 3], res[n + 4], res[n + 5]
+    names = [f["name"] for f in t["timeline"]]
+    rec = st["document"]["textures"].get("CG1", {})
+    vol = next((b["volume_mm3"] for b in m["bodies"] if b.get("name") == body and b.get("closed")), None)
+    delta = out.get("volume_removed_mm3") or -out.get("volume_added_mm3", 0)
+    expect = start_volume - delta
+    probs = []
+    if names[-1] != "Later box":
+        probs.append("not rebuilt in place: " + str(names[-3:]))
+    if sum(1 for f in t["timeline_folders"] if not f["features"]):
+        probs.append("empty folder left")
+    if out.get("later_features") != ["Later box"]:
+        probs.append("later_features " + str(out.get("later_features")))
+    for k, v in second.items():
+        if k != "pattern" and rec.get("params", {}).get(k) != v:
+            probs.append(f"recipe {k} {rec.get('params', {}).get(k)} != {v}")
+    for k in ("target", "region", "drop_points"):
+        if k in first and rec.get("params", {}).get(k) != first[k]:
+            probs.append("lost pick " + k)
+    if vol is None or abs(vol - expect) > max(0.02 * abs(delta), 0.0005 * expect):
+        probs.append(f"volume {vol} expected {expect:.1f}")
+    check(label, not probs, "; ".join(probs))
+
+
+def edit_cases():
+    lid = [{"command": "solid.box", "params": {"length": 100, "width": 80, "height": 12, "center": [0, 0, 6], "body_name": "Lid"}},
+           {"command": "sketch.create", "params": {"plane": {"face": [0, 0, 12]}, "name": "Pond"}},
+           {"command": "sketch.circle.center", "params": {"center": [10, 5], "radius": 25}},
+           {"command": "sketch.point", "params": {"point": [0, 10]}},
+           {"command": "sketch.point", "params": {"point": [22, -3]}},
+           {"command": "sketch.finish", "params": {}}]
+    face = [{"type": "face", "body": "Lid", "point": [-40, -30, 12]}]
+    pond = [{"type": "profile", "sketch": 2, "index": 1}]
+    pts = [{"type": "external_sketch_point", "sketch": 2, "id": "p5"}, {"type": "external_sketch_point", "sketch": 2, "id": "p6"}]
+    v0 = 100 * 80 * 12
+    edit_case("edit: new panel, deeper", {"depth": 1.5, "detail": "draft"}, {"depth": 3, "detail": "draft"}, [], 100 * 100 * 10, "Textured panel")
+    edit_case("edit: face + area + drops, new seed", {"target": face, "region": pond, "drop_points": pts, "detail": "draft"},
+              {"seed": 9, "depth": 2, "border_fade": 4, "detail": "draft"}, lid, v0, "Lid")
+    edit_case("edit: whole face, cut to raise", {"target": face, "detail": "draft"}, {"mode": "raise", "depth": 1, "detail": "draft"}, lid, v0, "Lid")
+    # remembered settings: a new texture with nothing given takes the last one's values
+    store = {"command": "storage.get", "params": {"plugin": "curve-generator"}}
+    res, err = run([plug({"seed": 7, "depth": 2.2, "detail": "draft"}), plug({}), store])
+    rec = (res or [{}])[-1].get("document", {}).get("textures", {}).get("CG2", {}).get("params", {}) if not err else {}
+    check("remembered settings fill a new texture", rec.get("seed") == 7 and rec.get("depth") == 2.2, err or str(rec)[:200])
+
+
 if __name__ == "__main__":
+    if "--edit" in sys.argv:
+        edit_cases()
+        sys.exit(1 if failed else 0)
     case("raindrops cut, new panel", {"pattern": "raindrops"})
     case("raindrops raise, fade 8", {"pattern": "raindrops", "mode": "raise", "border_fade": 8, "variation": 70, "seed": 4})
     case("ocean waves cut", {"pattern": "waves", "direction": 30, "choppiness": 60, "swell": 40})
@@ -121,6 +192,7 @@ if __name__ == "__main__":
     case("top face of a picked body", {"pattern": "waves", "target": [{"type": "face", "body": "Lid", "point": [30, -20, 15]}]},
          setup=box, start_volume=80 * 60 * 15)
     area_cases()
+    edit_cases()
     if "--stress" in sys.argv: stress()
     sys.exit(1 if failed else 0)
 

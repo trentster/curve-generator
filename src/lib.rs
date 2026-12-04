@@ -8,6 +8,7 @@
 //! 4. Split Body cuts the part (Cut) or a slab on top of it (Raise) with the skin, keeps the
 //!    right piece and removes the rest. Everything lands in one timeline folder.
 
+pub mod edit;
 pub mod fit;
 pub mod patterns;
 pub mod region;
@@ -96,6 +97,15 @@ pub fn parse_params(v: &Value) -> Params {
         target,
         region: v.get("region").and_then(Value::as_array).and_then(|a| a.first().cloned()),
         drop_points: v.get("drop_points").and_then(Value::as_array).cloned().unwrap_or_default(),
+    }
+}
+
+/// A pattern's name as people see it.
+pub fn pattern_label(k: Kind) -> &'static str {
+    match k {
+        Kind::Raindrops => "Raindrops",
+        Kind::Waves => "Ocean waves",
+        Kind::Sand => "Wind on sand",
     }
 }
 
@@ -527,8 +537,42 @@ fn split_keep_base<R: Runner>(
 
 /// Build the texture; returns a summary of what was made.
 pub fn build<R: Runner>(r: &mut R, p: &Params, preview: bool) -> Result<Value, String> {
+    build_tagged(r, p, preview, None)
+}
+
+/// The run number a texture's features are named after: `CG<n> ...`.
+pub fn free_tag<R: Runner>(r: &mut R) -> u32 {
+    let names = timeline_names(r);
+    let mut k = 1;
+    while names.iter().any(|n| n.starts_with(&format!("CG{k} "))) {
+        k += 1;
+    }
+    k
+}
+
+/// The timeline's features in order: (id, name).
+pub fn timeline<R: Runner>(r: &mut R) -> Vec<(u64, String)> {
+    r.run("document.inspect", json!({"measure": false, "sketches": false, "timeline": "summary", "bodies": false}))
+        .ok()
+        .and_then(|d| d.get("timeline").and_then(Value::as_array).cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|f| Some((f.get("id")?.as_u64()?, f.get("name")?.as_str()?.to_string())))
+        .collect()
+}
+
+fn timeline_names<R: Runner>(r: &mut R) -> Vec<String> {
+    timeline(r).into_iter().map(|(_, n)| n).collect()
+}
+
+/// Build a texture named `CG<tag> ...`; `tag` None picks the first free number.
+pub fn build_tagged<R: Runner>(r: &mut R, p: &Params, preview: bool, tag: Option<u32>) -> Result<Value, String> {
     validate(p).map_err(|(f, why)| format!("{f}: {why}"))?;
     let mut feats: Vec<u64> = Vec::new();
+    let k = match tag {
+        Some(k) => k,
+        None => free_tag(r),
+    };
 
     // 1. The face to texture: a picked top face, or a new panel.
     let (body, fp, top, bottom) = match &p.target {
@@ -551,7 +595,7 @@ pub fn build<R: Runner>(r: &mut R, p: &Params, preview: bool) -> Result<Value, S
             let res = r.run(
                 "solid.box",
                 json!({"length": p.panel_width, "width": p.panel_length, "height": p.panel_thickness,
-                       "center": [0, 0, p.panel_thickness / 2.0], "name": "Textured panel", "body_name": "Textured panel"}),
+                       "center": [0, 0, p.panel_thickness / 2.0], "name": format!("CG{k} panel"), "body_name": "Textured panel"}),
             )?;
             feats.extend(feature_id(&res));
             let body = created(&res).first().cloned().unwrap_or_else(|| "Textured panel".into());
@@ -598,19 +642,6 @@ pub fn build<R: Runner>(r: &mut R, p: &Params, preview: bool) -> Result<Value, S
     let knots: Vec<f64> = fitter.knots.iter().map(|&k| r3(k)).collect();
     let mut worst: f64 = 0.0;
     let mut slice_names = Vec::new();
-    // A run number unused in this design, so several textures never clash by name.
-    let names: Vec<String> = r
-        .run("document.inspect", json!({"measure": false, "sketches": false, "timeline": "summary", "bodies": false}))
-        .ok()
-        .and_then(|d| d.get("timeline").and_then(Value::as_array).cloned())
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|f| f.get("name").and_then(Value::as_str).map(String::from))
-        .collect();
-    let mut k = 1;
-    while names.iter().any(|n| n.starts_with(&format!("CG{k} "))) {
-        k += 1;
-    }
     let tag = format!("{k}");
     // Fit every slice first, then make sure the loft between them can't bulge through the face.
     let ys: Vec<f64> = (0..ns).map(|i| sy0 + (sy1 - sy0) * i as f64 / (ns - 1) as f64).collect();
@@ -741,12 +772,14 @@ pub fn build<R: Runner>(r: &mut R, p: &Params, preview: bool) -> Result<Value, S
         let lo = *feats.iter().min().unwrap();
         let hi = *feats.iter().max().unwrap();
         let all: Vec<u64> = (lo..=hi).collect();
-        r.run("timeline.group", json!({"features": all, "name": "Curve Generator"}))?;
+        r.run("timeline.group", json!({"features": all, "name": format!("{} {k}", pattern_label(p.pattern))}))?;
     }
 
     let mut out = readout(&surf);
     let o = out.as_object_mut().unwrap();
     o.insert("body".into(), json!(result_body));
+    o.insert("texture".into(), json!(format!("CG{k}")));
+    o.insert("name".into(), json!(format!("{} {k}", pattern_label(p.pattern))));
     if shift != 0.0 {
         o.insert("skin_nudged_mm".into(), json!(r3(shift)));
     }
@@ -769,33 +802,114 @@ pub fn build<R: Runner>(r: &mut R, p: &Params, preview: bool) -> Result<Value, S
 
 #[cfg(target_arch = "wasm32")]
 mod guest {
-    wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
+    wit_bindgen::generate!({ path: "wit", world: "panel-dialog-plugin" });
 
     use super::*;
-    use craft::plugin::{
-        commands, log,
-        types::{FieldFailure, PluginError},
+    use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
+    use craft::plugin::ui::{
+        self, ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, TableSpec, UiEvent,
+        Widget,
     };
+    use craft::plugin::{commands, forms, log, user_storage};
+
+    pub const PANEL: &str = "textures";
 
     struct Host;
     impl Runner for Host {
         fn run(&mut self, command: &str, args: Value) -> Result<Value, String> {
             match commands::run(command, &args.to_string()) {
                 Ok(s) => Ok(serde_json::from_str(&s).unwrap_or(Value::Null)),
-                Err(e) => Err(format!("{command}: {e:?}")),
+                Err(e) => Err(format!("{command}: {}", describe_error(&e))),
             }
         }
+    }
+
+    fn describe_error(e: &PluginError) -> String {
+        match e {
+            PluginError::CommandFailed(f) => f.reason.clone(),
+            PluginError::InvalidInput(f) | PluginError::InvalidManifest(f) => format!("{}: {}", f.field, f.reason),
+            PluginError::PermissionDenied(s)
+            | PluginError::LimitExceeded(s)
+            | PluginError::Trap(s)
+            | PluginError::Unsupported(s) => s.clone(),
+            PluginError::Cancelled => "cancelled".into(),
+        }
+    }
+
+    fn invalid(field: &str, reason: impl ToString) -> PluginError {
+        PluginError::InvalidInput(FieldFailure { field: field.into(), reason: reason.to_string() })
+    }
+
+    /// Fill the Textures panel from the design's saved textures. `check` drops textures whose
+    /// features were deleted by hand; the design.changed listener skips it to stay within its
+    /// small budget (its recipes follow Undo and Redo on their own).
+    fn show_textures(r: &mut Host, check: bool) -> Result<usize, PluginError> {
+        let list = if check { edit::live_recipes(r) } else { edit::recipes(r) };
+        let mut cells = Vec::new();
+        for (row, rec) in list.iter().enumerate() {
+            let cell = |key: &str, value: Cell| Datum { path: format!("/textures/{row}/{key}"), value };
+            let kind = entry_pattern(&rec.entry).unwrap_or(Kind::Raindrops);
+            let depth = rec.params.get("depth").and_then(Value::as_f64).unwrap_or(tuning(kind).3);
+            let depth = format!("{}", (depth * 100.0).round() / 100.0);
+            cells.push(cell("id", Cell::Text(rec.tag.clone())));
+            cells.push(cell("name", Cell::Text(rec.name.clone())));
+            cells.push(cell("detail", Cell::Text(format!("{} {depth} mm", rec.mode()))));
+        }
+        if check {
+            ui::clear_data(PANEL)?;
+        } else {
+            // The design.changed listener may only set cells, not clear the panel: blank the rows
+            // after the last texture instead, in case Undo took one away.
+            for row in list.len()..list.len() + 16 {
+                for key in ["id", "name", "detail"] {
+                    cells.push(Datum { path: format!("/textures/{row}/{key}"), value: Cell::None });
+                }
+            }
+        }
+        ui::set_data(PANEL, &cells)?;
+        Ok(list.len())
+    }
+
+    fn selected_row(params: &Value) -> Result<String, PluginError> {
+        params
+            .get("row")
+            .and_then(Value::as_str)
+            .and_then(|s| s.split(',').next())
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .ok_or_else(|| invalid("row", "pick a texture in the list first"))
     }
 
     struct Plugin;
     impl exports::craft::plugin::entry::Guest for Plugin {
         fn execute(entry: String, params: String) -> Result<String, PluginError> {
-            match entry_pattern(&entry) {
-                Some(kind) => {
-                    let v: Value = serde_json::from_str(&params).unwrap_or(json!({}));
+            let v: Value = serde_json::from_str(&params).unwrap_or(json!({}));
+            match entry.as_str() {
+                // A double-click on a texture, or Edit: open its dialog filled with its recipe.
+                "edit" => {
+                    let tag = selected_row(&v)?;
+                    let rec = edit::live_recipes(&mut Host)
+                        .into_iter()
+                        .find(|x| x.tag == tag)
+                        .ok_or_else(|| invalid("row", "that texture is no longer in the timeline; press Refresh"))?;
+                    forms::open(&rec.entry, &edit::form_values(&rec).to_string())?;
+                    Ok(json!({"opened": rec.name}).to_string())
+                }
+                // Curve Generator ▸ Textures panel brings the panel back; the design.changed
+                // listener (which carries `design`) calls it too, and may only update the rows.
+                "show-textures" => {
+                    let listener = v.get("design").is_some();
+                    let n = show_textures(&mut Host, !listener)?;
+                    if !listener {
+                        ui::show_panel(PANEL, true)?;
+                    }
+                    Ok(json!({"textures": n}).to_string())
+                }
+                _ => {
+                    let kind = entry_pattern(&entry).ok_or_else(|| invalid("entry", format!("unknown entry {entry}")))?;
                     let p = params_for_entry(kind, &v);
                     if let Err((field, reason)) = validate(&p) {
-                        return Err(PluginError::InvalidInput(FieldFailure { field, reason }));
+                        return Err(invalid(&field, reason));
                     }
                     let preview = Host
                         .run("plugin.preview", json!({}))
@@ -803,16 +917,77 @@ mod guest {
                         .and_then(|v| v.get("preview").and_then(Value::as_bool))
                         .unwrap_or(false);
                     log::log(log::Level::Info, "Curve Generator: building texture");
-                    match build(&mut Host, &p, preview) {
-                        Ok(v) => Ok(v.to_string()),
-                        Err(e) => Err(PluginError::Trap(e)),
+                    let out = edit::apply(&mut Host, &entry, &v, preview).map_err(PluginError::Trap)?;
+                    if !preview {
+                        // Remember these settings for the next new texture from this dialog.
+                        let _ = user_storage::set(&format!("last-{entry}"), &edit::remembered(&v).to_string());
+                        if show_textures(&mut Host, true).is_ok() {
+                            let _ = ui::show_panel(PANEL, true);
+                        }
                     }
+                    Ok(out.to_string())
                 }
-                None => Err(PluginError::InvalidInput(FieldFailure {
-                    field: "entry".into(),
-                    reason: format!("unknown entry {entry}"),
-                })),
             }
+        }
+    }
+
+    impl exports::craft::plugin::dialog_provider::Guest for Plugin {
+        fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
+            let v: Value = serde_json::from_str(&values).unwrap_or(json!({}));
+            let last = user_storage::get(&format!("last-{entry}"))
+                .ok()
+                .flatten()
+                .and_then(|s| serde_json::from_str(&s).ok());
+            Ok(edit::dialog_patch(&mut Host, &v, last).to_string())
+        }
+    }
+
+    /// The Textures panel; the same as `runtime.ui` in plugin.json.
+    pub fn declarations() -> Declarations {
+        let column = |key: &str, label: &str, unit: Option<&str>| Column {
+            key: key.into(),
+            label: label.into(),
+            unit: unit.map(Into::into),
+        };
+        let table = TableSpec {
+            bind: "/textures".into(),
+            row_id: "id".into(),
+            columns: vec![column("name", "Texture", None), column("detail", "Depth", None)],
+            select: SelectionMode::Single,
+            on_select: None,
+            on_edit: Some("edit".into()),
+        };
+        let nodes = vec![
+            Node { widget: Widget::Group(vec![1, 2]) },
+            Node {
+                widget: Widget::Toolbar(vec![ButtonSpec { label: "Edit".into(), icon: None, entry: "edit".into() }]),
+            },
+            Node { widget: Widget::Table(table) },
+        ];
+        Declarations {
+            ui_version: 1,
+            panels: vec![PanelSpec {
+                id: PANEL.into(),
+                title: "Textures".into(),
+                zones: vec![DockZone::Right, DockZone::Left, DockZone::Bottom],
+                layout: Layout { root: 0, nodes },
+            }],
+            workspaces: vec![],
+        }
+    }
+
+    impl exports::craft::plugin::ui_provider::Guest for Plugin {
+        fn describe() -> Declarations {
+            declarations()
+        }
+        fn on_event(_event: UiEvent) -> Result<(), PluginError> {
+            Ok(())
+        }
+        fn on_enter(_workspace: String) -> Result<(), PluginError> {
+            Ok(())
+        }
+        fn on_exit(_workspace: String) -> Result<(), PluginError> {
+            Ok(())
         }
     }
     export!(Plugin);
