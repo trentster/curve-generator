@@ -1,0 +1,582 @@
+{
+  "id": "curve-generator",
+  "name": "Curve Generator",
+  "version": "0.3.1",
+  "description": "Organic 3D textures for flat faces: raindrop ripples, ocean waves and wind-blown sand. Cut in or raised, as real editable surfaces.",
+  "capabilities": [
+    "commands@0.1"
+  ],
+  "runtime": {
+    "module": "plugin.wasm",
+    "entries": [
+      {
+        "name": "raindrops",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Raindrops",
+          "description": "Rings spreading from drops on still water",
+          "x-solidcraft-icon": "icons/raindrops.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "region": {
+              "type": "array",
+              "title": "Area",
+              "description": "Optional: a closed shape in a sketch on the face. The texture goes only inside it; Border fade then eases in from its edge.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              }
+            },
+            "size": {
+              "type": "number",
+              "title": "Size",
+              "description": "Distance between ripples, waves or dune crests",
+              "default": 12,
+              "minimum": 3,
+              "maximum": 60,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "description": "Height from the lowest to the highest point of the texture. Kept below about a third of Size so slopes stay sensible.",
+              "default": 1.5,
+              "minimum": 0.05,
+              "maximum": 6,
+              "unit": "mm"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Variation",
+              "description": "0 = perfect geometry; higher = more natural randomness",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Seed",
+              "description": "Same seed, same pattern; change it to re-roll the randomness",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "drops": {
+              "type": "integer",
+              "title": "Drops",
+              "description": "How many drops make rings",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 20
+            },
+            "drop_points": {
+              "type": "array",
+              "title": "Drop points",
+              "description": "Optional: sketch points where drops land. Overrides Drops and the seed's placement.",
+              "maxItems": 20,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "sketch_point"
+                ]
+              }
+            },
+            "ring_spread": {
+              "type": "number",
+              "title": "Ring spread",
+              "description": "How far rings travel before fading out",
+              "default": 40,
+              "minimum": 2,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Border fade",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "mode": {
+              "type": "string",
+              "title": "Mode",
+              "description": "Cut carves the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Cut"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise"
+                }
+              ]
+            },
+            "detail": {
+              "type": "string",
+              "title": "Detail",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Used only when no face is picked (X)",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Used only when no face is picked (Y)",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Used only when no face is picked",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            }
+          }
+        }
+      },
+      {
+        "name": "ocean-waves",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Ocean waves",
+          "description": "Swells with soft troughs and crisper crests",
+          "x-solidcraft-icon": "icons/ocean-waves.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "region": {
+              "type": "array",
+              "title": "Area",
+              "description": "Optional: a closed shape in a sketch on the face. The texture goes only inside it; Border fade then eases in from its edge.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              }
+            },
+            "size": {
+              "type": "number",
+              "title": "Size",
+              "description": "Distance between ripples, waves or dune crests",
+              "default": 15,
+              "minimum": 4,
+              "maximum": 80,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "description": "Height from the lowest to the highest point of the texture. Kept below about a third of Size so slopes stay sensible.",
+              "default": 1.2,
+              "minimum": 0.05,
+              "maximum": 6,
+              "unit": "mm"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Variation",
+              "description": "0 = perfect geometry; higher = more natural randomness",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Seed",
+              "description": "Same seed, same pattern; change it to re-roll the randomness",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "direction": {
+              "type": "number",
+              "title": "Direction",
+              "description": "Direction the waves travel, measured from the X axis",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 180,
+              "unit": "°"
+            },
+            "choppiness": {
+              "type": "number",
+              "title": "Choppiness",
+              "description": "0 = rounded crests; 100 = sharp crests with flat troughs",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "swell": {
+              "type": "number",
+              "title": "Swell mix",
+              "description": "Adds a second, longer swell at an angle",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Border fade",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "mode": {
+              "type": "string",
+              "title": "Mode",
+              "description": "Cut carves the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Cut"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise"
+                }
+              ]
+            },
+            "detail": {
+              "type": "string",
+              "title": "Detail",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Used only when no face is picked (X)",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Used only when no face is picked (Y)",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Used only when no face is picked",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            }
+          }
+        }
+      },
+      {
+        "name": "wind-on-sand",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Wind on sand",
+          "description": "Dune ripples: gentle upwind, steep downwind",
+          "x-solidcraft-icon": "icons/wind-on-sand.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "region": {
+              "type": "array",
+              "title": "Area",
+              "description": "Optional: a closed shape in a sketch on the face. The texture goes only inside it; Border fade then eases in from its edge.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              }
+            },
+            "size": {
+              "type": "number",
+              "title": "Size",
+              "description": "Distance between ripples, waves or dune crests",
+              "default": 20,
+              "minimum": 5,
+              "maximum": 80,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "description": "Height from the lowest to the highest point of the texture. Kept below about a third of Size so slopes stay sensible.",
+              "default": 1.5,
+              "minimum": 0.05,
+              "maximum": 6,
+              "unit": "mm"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Variation",
+              "description": "0 = perfect geometry; higher = more natural randomness",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Seed",
+              "description": "Same seed, same pattern; change it to re-roll the randomness",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "wind_direction": {
+              "type": "number",
+              "title": "Wind direction",
+              "description": "Direction the wind blows, measured from the X axis",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 360,
+              "unit": "°"
+            },
+            "steepness": {
+              "type": "number",
+              "title": "Steepness",
+              "description": "How much steeper the downwind face is than the upwind slope",
+              "default": 60,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "branching": {
+              "type": "number",
+              "title": "Branching",
+              "description": "How often ripples fork and merge",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Border fade",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "mode": {
+              "type": "string",
+              "title": "Mode",
+              "description": "Cut carves the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Cut"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise"
+                }
+              ]
+            },
+            "detail": {
+              "type": "string",
+              "title": "Detail",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Used only when no face is picked (X)",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Used only when no face is picked (Y)",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Used only when no face is picked",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            }
+          }
+        }
+      }
+    ],
+    "commands": [
+      "inspect.measure",
+      "solid.box",
+      "sketch.create",
+      "sketch.spline.control_knots",
+      "sketch.finish",
+      "surface.loft",
+      "solid.split_body",
+      "solid.remove",
+      "browser.visibility",
+      "timeline.group",
+      "plugin.preview",
+      "solid.extrude",
+      "sketch.inspect",
+      "solid.combine",
+      "document.inspect",
+      "solid.move"
+    ],
+    "limits": {
+      "fuel": 20000000000,
+      "memory_mib": 128,
+      "deadline_ms": 30000,
+      "host_calls": 256
+    },
+    "ribbon_groups": [
+      {
+        "label": "Patterns",
+        "icon": "icons/curve-generator.svg",
+        "entries": [
+          "raindrops",
+          "ocean-waves",
+          "wind-on-sand"
+        ]
+      }
+    ]
+  }
+}
