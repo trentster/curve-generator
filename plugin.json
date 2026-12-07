@@ -1,708 +1,1975 @@
 {
- "id": "curve-generator",
- "name": "Curve Generator",
- "version": "0.4.10",
- "description": "Organic 3D textures for flat faces: raindrop ripples, ocean waves and wind-blown sand. Cut in or raised, as real editable surfaces.",
- "capabilities": [
-  "commands@0.2",
-  "storage@0.1",
-  "user-storage@0.1",
-  "forms@0.1",
-  "ui@0.1",
-  "dialog@0.1",
-  "design@0.1"
- ],
- "runtime": {
-  "module": "plugin.wasm",
-  "entries": [
-   {
-    "name": "raindrops",
-    "effect": "edit",
-    "input_schema": {
-     "type": "object",
-     "title": "Raindrops",
-     "description": "Rings spreading from drops on still water",
-     "x-solidcraft-icon": "icons/raindrops.svg",
-     "properties": {
-      "target": {
-       "type": "array",
-       "title": "Face",
-       "description": "The flat top face to texture. Leave empty to make a new panel.",
-       "maxItems": 1,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "face"
-        ]
-       }
-      },
-      "region": {
-       "type": "array",
-       "title": "Area",
-       "description": "Optional: a closed shape in a sketch on the face. The texture goes only inside it; Border fade then eases in from its edge.",
-       "maxItems": 1,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "profile"
-        ]
-       }
-      },
-      "size": {
-       "type": "number",
-       "title": "Size",
-       "description": "Distance between ripples, waves or dune crests",
-       "default": 12,
-       "minimum": 3,
-       "maximum": 60,
-       "unit": "mm"
-      },
-      "depth": {
-       "type": "number",
-       "title": "Depth",
-       "description": "Height from the lowest to the highest point of the texture. Kept below about a third of Size so slopes stay sensible.",
-       "default": 1.5,
-       "minimum": 0.05,
-       "maximum": 6,
-       "unit": "mm"
-      },
-      "variation": {
-       "type": "number",
-       "title": "Variation",
-       "description": "0 = perfect geometry; higher = more natural randomness",
-       "default": 30,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "seed": {
-       "type": "integer",
-       "title": "Seed",
-       "description": "Same seed, same pattern; change it to re-roll the randomness",
-       "default": 1,
-       "minimum": 0,
-       "maximum": 1000000
-      },
-      "drops": {
-       "type": "integer",
-       "title": "Drops",
-       "description": "How many drops make rings",
-       "default": 5,
-       "minimum": 1,
-       "maximum": 20
-      },
-      "drop_points": {
-       "type": "array",
-       "title": "Drop points",
-       "description": "Optional: sketch points where drops land. Overrides Drops and the seed's placement.",
-       "maxItems": 20,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "sketch_point"
-        ]
-       }
-      },
-      "ring_spread": {
-       "type": "number",
-       "title": "Ring spread",
-       "description": "How far rings travel before fading out",
-       "default": 40,
-       "minimum": 2,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "border_fade": {
-       "type": "number",
-       "title": "Border fade",
-       "description": "The texture eases to flat over this width at the edges; 0 = none",
-       "default": 0,
-       "minimum": 0,
-       "maximum": 500,
-       "unit": "mm"
-      },
-      "mode": {
-       "type": "string",
-       "title": "Mode",
-       "description": "Cut carves the texture into the face; Raise builds it up from the face",
-       "default": "cut",
-       "oneOf": [
-        {
-         "const": "cut",
-         "title": "Cut"
-        },
-        {
-         "const": "raise",
-         "title": "Raise"
-        }
-       ]
-      },
-      "detail": {
-       "type": "string",
-       "title": "Detail",
-       "description": "Draft is quick for trying ideas; Fine is smoothest",
-       "default": "normal",
-       "oneOf": [
-        {
-         "const": "draft",
-         "title": "Draft"
-        },
-        {
-         "const": "normal",
-         "title": "Normal"
-        },
-        {
-         "const": "fine",
-         "title": "Fine"
-        }
-       ]
-      },
-      "panel_width": {
-       "type": "number",
-       "title": "New panel width",
-       "description": "Used only when no face is picked (X)",
-       "default": 100,
-       "minimum": 5,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "panel_length": {
-       "type": "number",
-       "title": "New panel length",
-       "description": "Used only when no face is picked (Y)",
-       "default": 100,
-       "minimum": 5,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "panel_thickness": {
-       "type": "number",
-       "title": "New panel thickness",
-       "description": "Used only when no face is picked",
-       "default": 10,
-       "minimum": 0.5,
-       "maximum": 500,
-       "unit": "mm"
-      },
-      "replace": {
-       "type": "string",
-       "title": "Editing",
-       "default": "",
-       "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
-      }
-     }
-    },
-    "dialog_hook": true
-   },
-   {
-    "name": "ocean-waves",
-    "effect": "edit",
-    "input_schema": {
-     "type": "object",
-     "title": "Ocean waves",
-     "description": "Swells with soft troughs and crisper crests",
-     "x-solidcraft-icon": "icons/ocean-waves.svg",
-     "properties": {
-      "target": {
-       "type": "array",
-       "title": "Face",
-       "description": "The flat top face to texture. Leave empty to make a new panel.",
-       "maxItems": 1,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "face"
-        ]
-       }
-      },
-      "region": {
-       "type": "array",
-       "title": "Area",
-       "description": "Optional: a closed shape in a sketch on the face. The texture goes only inside it; Border fade then eases in from its edge.",
-       "maxItems": 1,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "profile"
-        ]
-       }
-      },
-      "size": {
-       "type": "number",
-       "title": "Size",
-       "description": "Distance between ripples, waves or dune crests",
-       "default": 15,
-       "minimum": 4,
-       "maximum": 80,
-       "unit": "mm"
-      },
-      "depth": {
-       "type": "number",
-       "title": "Depth",
-       "description": "Height from the lowest to the highest point of the texture. Kept below about a third of Size so slopes stay sensible.",
-       "default": 1.2,
-       "minimum": 0.05,
-       "maximum": 6,
-       "unit": "mm"
-      },
-      "variation": {
-       "type": "number",
-       "title": "Variation",
-       "description": "0 = perfect geometry; higher = more natural randomness",
-       "default": 30,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "seed": {
-       "type": "integer",
-       "title": "Seed",
-       "description": "Same seed, same pattern; change it to re-roll the randomness",
-       "default": 1,
-       "minimum": 0,
-       "maximum": 1000000
-      },
-      "direction": {
-       "type": "number",
-       "title": "Direction",
-       "description": "Direction the waves travel, measured from the X axis",
-       "default": 0,
-       "minimum": 0,
-       "maximum": 180,
-       "unit": "°"
-      },
-      "choppiness": {
-       "type": "number",
-       "title": "Choppiness",
-       "description": "0 = rounded crests; 100 = sharp crests with flat troughs",
-       "default": 30,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "swell": {
-       "type": "number",
-       "title": "Swell mix",
-       "description": "Adds a second, longer swell at an angle",
-       "default": 30,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "border_fade": {
-       "type": "number",
-       "title": "Border fade",
-       "description": "The texture eases to flat over this width at the edges; 0 = none",
-       "default": 0,
-       "minimum": 0,
-       "maximum": 500,
-       "unit": "mm"
-      },
-      "mode": {
-       "type": "string",
-       "title": "Mode",
-       "description": "Cut carves the texture into the face; Raise builds it up from the face",
-       "default": "cut",
-       "oneOf": [
-        {
-         "const": "cut",
-         "title": "Cut"
-        },
-        {
-         "const": "raise",
-         "title": "Raise"
-        }
-       ]
-      },
-      "detail": {
-       "type": "string",
-       "title": "Detail",
-       "description": "Draft is quick for trying ideas; Fine is smoothest",
-       "default": "normal",
-       "oneOf": [
-        {
-         "const": "draft",
-         "title": "Draft"
-        },
-        {
-         "const": "normal",
-         "title": "Normal"
-        },
-        {
-         "const": "fine",
-         "title": "Fine"
-        }
-       ]
-      },
-      "panel_width": {
-       "type": "number",
-       "title": "New panel width",
-       "description": "Used only when no face is picked (X)",
-       "default": 100,
-       "minimum": 5,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "panel_length": {
-       "type": "number",
-       "title": "New panel length",
-       "description": "Used only when no face is picked (Y)",
-       "default": 100,
-       "minimum": 5,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "panel_thickness": {
-       "type": "number",
-       "title": "New panel thickness",
-       "description": "Used only when no face is picked",
-       "default": 10,
-       "minimum": 0.5,
-       "maximum": 500,
-       "unit": "mm"
-      },
-      "replace": {
-       "type": "string",
-       "title": "Editing",
-       "default": "",
-       "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
-      }
-     }
-    },
-    "dialog_hook": true
-   },
-   {
-    "name": "wind-on-sand",
-    "effect": "edit",
-    "input_schema": {
-     "type": "object",
-     "title": "Wind on sand",
-     "description": "Dune ripples: gentle upwind, steep downwind",
-     "x-solidcraft-icon": "icons/wind-on-sand.svg",
-     "properties": {
-      "target": {
-       "type": "array",
-       "title": "Face",
-       "description": "The flat top face to texture. Leave empty to make a new panel.",
-       "maxItems": 1,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "face"
-        ]
-       }
-      },
-      "region": {
-       "type": "array",
-       "title": "Area",
-       "description": "Optional: a closed shape in a sketch on the face. The texture goes only inside it; Border fade then eases in from its edge.",
-       "maxItems": 1,
-       "items": {
-        "type": "object"
-       },
-       "x-solidcraft-selection": {
-        "version": 1,
-        "accept": [
-         "profile"
-        ]
-       }
-      },
-      "size": {
-       "type": "number",
-       "title": "Size",
-       "description": "Distance between ripples, waves or dune crests",
-       "default": 20,
-       "minimum": 5,
-       "maximum": 80,
-       "unit": "mm"
-      },
-      "depth": {
-       "type": "number",
-       "title": "Depth",
-       "description": "Height from the lowest to the highest point of the texture. Kept below about a third of Size so slopes stay sensible.",
-       "default": 1.5,
-       "minimum": 0.05,
-       "maximum": 6,
-       "unit": "mm"
-      },
-      "variation": {
-       "type": "number",
-       "title": "Variation",
-       "description": "0 = perfect geometry; higher = more natural randomness",
-       "default": 30,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "seed": {
-       "type": "integer",
-       "title": "Seed",
-       "description": "Same seed, same pattern; change it to re-roll the randomness",
-       "default": 1,
-       "minimum": 0,
-       "maximum": 1000000
-      },
-      "wind_direction": {
-       "type": "number",
-       "title": "Wind direction",
-       "description": "Direction the wind blows, measured from the X axis",
-       "default": 0,
-       "minimum": 0,
-       "maximum": 360,
-       "unit": "°"
-      },
-      "steepness": {
-       "type": "number",
-       "title": "Steepness",
-       "description": "How much steeper the downwind face is than the upwind slope",
-       "default": 60,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "branching": {
-       "type": "number",
-       "title": "Branching",
-       "description": "How often ripples fork and merge",
-       "default": 30,
-       "minimum": 0,
-       "maximum": 100,
-       "unit": "%"
-      },
-      "border_fade": {
-       "type": "number",
-       "title": "Border fade",
-       "description": "The texture eases to flat over this width at the edges; 0 = none",
-       "default": 0,
-       "minimum": 0,
-       "maximum": 500,
-       "unit": "mm"
-      },
-      "mode": {
-       "type": "string",
-       "title": "Mode",
-       "description": "Cut carves the texture into the face; Raise builds it up from the face",
-       "default": "cut",
-       "oneOf": [
-        {
-         "const": "cut",
-         "title": "Cut"
-        },
-        {
-         "const": "raise",
-         "title": "Raise"
-        }
-       ]
-      },
-      "detail": {
-       "type": "string",
-       "title": "Detail",
-       "description": "Draft is quick for trying ideas; Fine is smoothest",
-       "default": "normal",
-       "oneOf": [
-        {
-         "const": "draft",
-         "title": "Draft"
-        },
-        {
-         "const": "normal",
-         "title": "Normal"
-        },
-        {
-         "const": "fine",
-         "title": "Fine"
-        }
-       ]
-      },
-      "panel_width": {
-       "type": "number",
-       "title": "New panel width",
-       "description": "Used only when no face is picked (X)",
-       "default": 100,
-       "minimum": 5,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "panel_length": {
-       "type": "number",
-       "title": "New panel length",
-       "description": "Used only when no face is picked (Y)",
-       "default": 100,
-       "minimum": 5,
-       "maximum": 2000,
-       "unit": "mm"
-      },
-      "panel_thickness": {
-       "type": "number",
-       "title": "New panel thickness",
-       "description": "Used only when no face is picked",
-       "default": 10,
-       "minimum": 0.5,
-       "maximum": 500,
-       "unit": "mm"
-      },
-      "replace": {
-       "type": "string",
-       "title": "Editing",
-       "default": "",
-       "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
-      }
-     }
-    },
-    "dialog_hook": true
-   },
-   {
-    "name": "edit",
-    "effect": "read",
-    "input_schema": {
-     "type": "object",
-     "additionalProperties": true,
-     "properties": {},
-     "title": "Edit texture",
-     "description": "Open a texture's dialog with its saved settings"
-    }
-   },
-   {
-    "name": "show-textures",
-    "effect": "read",
-    "input_schema": {
-     "type": "object",
-     "title": "- Textures panel -",
-     "description": "Press Run to open the Textures panel, where you can edit the textures you've made.",
-     "x-solidcraft-icon": "icons/textures-panel.svg",
-     "properties": {},
-     "additionalProperties": true
-    }
-   }
+  "id": "curve-generator",
+  "name": "Curve Generator",
+  "version": "0.8.13",
+  "description": "Organic 3D textures for flat faces: raindrop ripples, ocean waves, wind-blown sand, wood grain, hammered dents, hills and valleys, and Voronoi cells. Cut in or raised, as real editable surfaces, on faces of any size.",
+  "capabilities": [
+    "commands@0.2",
+    "storage@0.1",
+    "user-storage@0.1",
+    "forms@0.1",
+    "ui@0.1",
+    "dialog@0.1",
+    "design@0.1"
   ],
-  "commands": [
-   "inspect.measure",
-   "solid.box",
-   "sketch.create",
-   "sketch.spline.control_knots",
-   "sketch.finish",
-   "surface.loft",
-   "solid.split_body",
-   "solid.remove",
-   "browser.visibility",
-   "timeline.group",
-   "plugin.preview",
-   "solid.extrude",
-   "sketch.inspect",
-   "solid.combine",
-   "document.inspect",
-   "solid.move",
-   "storage.get",
-   "storage.patch",
-   "timeline.delete",
-   "timeline.roll_to"
-  ],
-  "limits": {
-   "fuel": 20000000000,
-   "memory_mib": 128,
-   "deadline_ms": 30000,
-   "host_calls": 256
-  },
-  "ribbon_groups": [
-   {
-    "label": "Patterns",
-    "icon": "icons/curve-generator.svg",
+  "runtime": {
+    "module": "plugin.wasm",
     "entries": [
-     "raindrops",
-     "ocean-waves",
-     "wind-on-sand",
-     "show-textures"
-    ]
-   }
-  ],
-  "data_format": 1,
-  "listeners": [
-   {
-    "entry": "show-textures",
-    "on": [
-     "design.changed"
-    ]
-   }
-  ],
-  "ui": {
-   "ui_version": 1,
-   "panels": [
-    {
-     "id": "textures",
-     "title": "Textures",
-     "zones": [
-      "right",
-      "left",
-      "bottom"
-     ],
-     "layout": {
-      "root": 0,
-      "nodes": [
-       {
-        "widget": {
-         "group": [
-          1,
-          2
-         ]
+      {
+        "name": "raindrops",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Raindrops",
+          "description": "Rings spreading from drops on still water",
+          "x-solidcraft-icon": "icons/raindrops.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "drop_points": {
+              "type": "array",
+              "title": "Droplet positions",
+              "description": "Optional: points drawn in a sketch on the face, where droplets land. Overrides Number of drops.",
+              "maxItems": 20,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "sketch_point"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 1.5,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "size": {
+              "type": "number",
+              "title": "Ring spacing",
+              "description": "Distance from one ring's crest to the next",
+              "default": 12,
+              "minimum": 3,
+              "maximum": 60,
+              "unit": "mm"
+            },
+            "drops": {
+              "type": "integer",
+              "title": "Number of drops",
+              "description": "0 = enough drops to fill the face",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 200
+            },
+            "ring_spread": {
+              "type": "number",
+              "title": "Ring reach",
+              "description": "How far the rings travel before they fade out",
+              "default": 40,
+              "minimum": 2,
+              "maximum": 300,
+              "unit": "mm"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "ocean-waves",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Ocean waves",
+          "description": "Swells with soft troughs and crisper crests",
+          "x-solidcraft-icon": "icons/ocean-waves.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 1.2,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "size": {
+              "type": "number",
+              "title": "Wave spacing",
+              "description": "Distance from one wave crest to the next",
+              "default": 15,
+              "minimum": 4,
+              "maximum": 80,
+              "unit": "mm"
+            },
+            "direction": {
+              "type": "number",
+              "title": "Wave direction",
+              "description": "Direction the waves travel, measured from the X axis",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 180,
+              "unit": "°"
+            },
+            "choppiness": {
+              "type": "number",
+              "title": "Choppiness",
+              "description": "0 = rounded crests; 100 = sharp crests with flat troughs",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "swell": {
+              "type": "number",
+              "title": "Second swell",
+              "description": "Adds a second, longer swell at an angle",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "wind-on-sand",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Wind on sand",
+          "description": "Dune ripples: gentle upwind, steep downwind",
+          "x-solidcraft-icon": "icons/wind-on-sand.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 1.5,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "size": {
+              "type": "number",
+              "title": "Dune spacing",
+              "description": "Distance from one dune ridge to the next",
+              "default": 20,
+              "minimum": 5,
+              "maximum": 80,
+              "unit": "mm"
+            },
+            "wind_direction": {
+              "type": "number",
+              "title": "Wind direction",
+              "description": "Direction the wind blows, measured from the X axis",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 360,
+              "unit": "°"
+            },
+            "steepness": {
+              "type": "number",
+              "title": "Dune steepness",
+              "description": "How much steeper the downwind face is than the upwind slope",
+              "default": 60,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "branching": {
+              "type": "number",
+              "title": "Branching",
+              "description": "How often ripples fork and merge",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "wood-grain",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Wood grain",
+          "description": "Growth lines flowing round knots",
+          "x-solidcraft-icon": "icons/wood-grain.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "drop_points": {
+              "type": "array",
+              "title": "Knot positions",
+              "description": "Optional: points drawn in a sketch on the face, where knots sit. Overrides Knots.",
+              "maxItems": 20,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "sketch_point"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 0.6,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "size": {
+              "type": "number",
+              "title": "Grain spacing",
+              "description": "Distance from one grain line to the next",
+              "default": 8,
+              "minimum": 2,
+              "maximum": 40,
+              "unit": "mm"
+            },
+            "grain_direction": {
+              "type": "number",
+              "title": "Grain direction",
+              "description": "Which way the grain runs: 90 = along Y, 0 = along X",
+              "default": 90,
+              "minimum": 0,
+              "maximum": 180,
+              "unit": "deg"
+            },
+            "knots": {
+              "type": "integer",
+              "title": "Knots",
+              "description": "How many knots the grain flows around; 0 = clear grain",
+              "default": 2,
+              "minimum": 0,
+              "maximum": 60
+            },
+            "knot_size": {
+              "type": "number",
+              "title": "Knot size",
+              "description": "Across a knot, before the grain bends round it",
+              "default": 14,
+              "minimum": 3,
+              "maximum": 150,
+              "unit": "mm"
+            },
+            "knot_spread": {
+              "type": "number",
+              "title": "Knot spacing",
+              "description": "0 = knots may bunch together, as round a branch; 100 = spaced evenly over the face",
+              "default": 70,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "figure": {
+              "type": "number",
+              "title": "Grain waviness",
+              "description": "How wavy the grain is between knots",
+              "default": 40,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "hammered",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Hammered",
+          "description": "Overlapping dents, like hand-beaten metal",
+          "x-solidcraft-icon": "icons/hammered.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 0.8,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "hammer_diameter": {
+              "type": "number",
+              "title": "Hammer diameter",
+              "description": "How wide each dent is, like the face of the hammer",
+              "default": 16,
+              "minimum": 3,
+              "maximum": 150,
+              "unit": "mm"
+            },
+            "hammer_style": {
+              "type": "string",
+              "title": "Style",
+              "default": "crisp",
+              "description": "Rounded: soft dents with rounded bands between. Crisp: smooth dishes meeting in sharp ridges, like hammered metal. Deep wall: a flat-bottomed recess with a steep wall and a sharp rim. Faceted: straight-sided pits meeting in sharp edges. Cross peen: long, narrow grooves laid across the blow direction.",
+              "oneOf": [
+                {
+                  "const": "rounded",
+                  "title": "Rounded"
+                },
+                {
+                  "const": "crisp",
+                  "title": "Crisp"
+                },
+                {
+                  "const": "deep_wall",
+                  "title": "Deep wall"
+                },
+                {
+                  "const": "faceted",
+                  "title": "Faceted"
+                },
+                {
+                  "const": "cross_peen",
+                  "title": "Cross peen"
+                }
+              ]
+            },
+            "size_variation": {
+              "type": "number",
+              "title": "Dent size mix",
+              "description": "0 = every dent the same size; 100 = a mix of big and small blows",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "overlap": {
+              "type": "number",
+              "title": "Dent overlap",
+              "description": "How far the dents run into each other",
+              "default": 50,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "blow_angle": {
+              "type": "number",
+              "title": "Blow angle",
+              "default": 20,
+              "minimum": 0,
+              "maximum": 45,
+              "unit": "°",
+              "description": "0 = straight down; higher = blows that lean, digging in deep on one side and ramping out on the other"
+            },
+            "blow_direction": {
+              "type": "number",
+              "title": "Blow direction",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 360,
+              "unit": "°",
+              "description": "Which way the blows lean, from the X axis. With Randomness, each blow varies around it"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "hills-and-valleys",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Hills and valleys",
+          "description": "Rolling ground: hills, valleys and ridges, smooth or stepped like a contour map",
+          "x-solidcraft-icon": "icons/hills-and-valleys.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 3,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "size": {
+              "type": "number",
+              "title": "Hill width",
+              "description": "Roughly how wide one hill is",
+              "default": 40,
+              "minimum": 5,
+              "maximum": 400,
+              "unit": "mm"
+            },
+            "roughness": {
+              "type": "number",
+              "title": "Small bumps",
+              "description": "How many smaller bumps ride on the big hills",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "ridges": {
+              "type": "number",
+              "title": "Sharp peaks",
+              "description": "0 = soft rounded hills; 100 = sharp mountain crests",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "terraces": {
+              "type": "integer",
+              "title": "Contour steps",
+              "description": "0 = smooth hills. Otherwise, how many flat steps from lowest to highest, like a contour map: more steps are thinner. Steps make the risers between them steep.",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 40
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 30,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "voronoi-cells",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Voronoi cells",
+          "description": "Natural cells: paving stones, pebbles, or a web of ridges",
+          "x-solidcraft-icon": "icons/voronoi-cells.svg",
+          "properties": {
+            "target": {
+              "type": "array",
+              "title": "Face",
+              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              },
+              "x-solidcraft-section": "Placement"
+            },
+            "region": {
+              "type": "array",
+              "title": "Only inside sketch shape",
+              "description": "Optional: a closed shape drawn in a sketch on the face. The texture goes only inside it.",
+              "maxItems": 1,
+              "items": {
+                "type": "object"
+              },
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "profile"
+                ]
+              },
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "mode": {
+              "type": "string",
+              "title": "Carve or raise",
+              "description": "Carve cuts the texture into the face; Raise builds it up from the face",
+              "default": "cut",
+              "oneOf": [
+                {
+                  "const": "cut",
+                  "title": "Carve into the face"
+                },
+                {
+                  "const": "raise",
+                  "title": "Raise from the face"
+                }
+              ]
+            },
+            "panel_width": {
+              "type": "number",
+              "title": "New panel width",
+              "description": "Width (X) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_length": {
+              "type": "number",
+              "title": "New panel length",
+              "description": "Length (Y) of the new panel; with Tiles, of one tile",
+              "default": 100,
+              "minimum": 5,
+              "maximum": 2000,
+              "unit": "mm"
+            },
+            "panel_thickness": {
+              "type": "number",
+              "title": "New panel thickness",
+              "description": "Thickness of the new panel",
+              "default": 10,
+              "minimum": 0.5,
+              "maximum": 500,
+              "unit": "mm"
+            },
+            "depth": {
+              "type": "number",
+              "title": "Texture depth",
+              "description": "From the highest point of the texture to its lowest",
+              "default": 1.5,
+              "minimum": 0.05,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Pattern"
+            },
+            "size": {
+              "type": "number",
+              "title": "Cell size",
+              "description": "Roughly how wide one cell is",
+              "default": 20,
+              "minimum": 3,
+              "maximum": 200,
+              "unit": "mm"
+            },
+            "cell_style": {
+              "type": "string",
+              "title": "Style",
+              "description": "Paving: flat-topped cells with straight-walled grooves. Pebbles: each cell a round dome. Ridges: thin ridges along the borders, with flat floors between.",
+              "default": "paving",
+              "oneOf": [
+                {
+                  "const": "paving",
+                  "title": "Paving"
+                },
+                {
+                  "const": "pebbles",
+                  "title": "Pebbles"
+                },
+                {
+                  "const": "ridges",
+                  "title": "Ridges"
+                }
+              ]
+            },
+            "groove": {
+              "type": "number",
+              "title": "Groove width",
+              "description": "The whole width of the grooves (Paving, Pebbles) or ridges (Ridges) between cells",
+              "default": 3,
+              "minimum": 0.3,
+              "maximum": 50,
+              "unit": "mm"
+            },
+            "variation": {
+              "type": "number",
+              "title": "Randomness",
+              "description": "0 = perfect geometry; higher = more natural",
+              "default": 60,
+              "minimum": 0,
+              "maximum": 100,
+              "unit": "%"
+            },
+            "seed": {
+              "type": "integer",
+              "title": "Shuffle",
+              "description": "Change it for a new arrangement with the same settings",
+              "default": 1,
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "tiles": {
+              "type": "boolean",
+              "title": "Tiles",
+              "default": false,
+              "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
+              "x-solidcraft-section": "Tiles"
+            },
+            "tiles_x": {
+              "type": "integer",
+              "title": "Tiles across",
+              "description": "How many copies of the block across (X)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "tiles_y": {
+              "type": "integer",
+              "title": "Tiles along",
+              "description": "How many copies of the block along (Y)",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "preview_tiles": {
+              "type": "boolean",
+              "title": "Preview all tiles",
+              "default": false,
+              "description": "Off: Preview shows one tile, in seconds. On: Preview shows the whole panel, which can take minutes. Run always builds the whole panel.",
+              "x-solidcraft-visible-when": {
+                "field": "tiles",
+                "eq": true
+              }
+            },
+            "seamless": {
+              "type": "boolean",
+              "title": "Edges match",
+              "description": "The texture meets itself exactly at its edges, so separate panels laid side by side join without a seam",
+              "default": false,
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "border_fade": {
+              "type": "number",
+              "title": "Fade at edges",
+              "description": "The texture eases to flat over this width at the edges; 0 = none",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 500,
+              "unit": "mm",
+              "x-solidcraft-section": "Options",
+              "x-solidcraft-enabled-when": {
+                "field": "tiles",
+                "eq": false
+              }
+            },
+            "detail": {
+              "type": "string",
+              "title": "Quality",
+              "description": "Draft is quick for trying ideas; Fine is smoothest",
+              "default": "normal",
+              "oneOf": [
+                {
+                  "const": "draft",
+                  "title": "Draft"
+                },
+                {
+                  "const": "normal",
+                  "title": "Normal"
+                },
+                {
+                  "const": "fine",
+                  "title": "Fine"
+                }
+              ]
+            },
+            "replace": {
+              "type": "string",
+              "title": "Editing",
+              "default": "",
+              "description": "Set when you edit a texture from the Textures panel: the texture this rebuilds. Leave empty for a new texture."
+            }
+          },
+          "x-solidcraft-field-order": "declared"
+        },
+        "dialog_hook": true
+      },
+      {
+        "name": "edit",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {},
+          "title": "Edit texture",
+          "description": "Open a texture's dialog with its saved settings"
         }
-       },
-       {
-        "widget": {
-         "toolbar": [
-          {
-           "label": "Edit",
-           "icon": null,
-           "entry": "edit"
-          }
-         ]
+      },
+      {
+        "name": "show-textures",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "title": "- Textures panel -",
+          "description": "Press Run to open the Textures panel, where you can edit the textures you've made.",
+          "x-solidcraft-icon": "icons/textures-panel.svg",
+          "properties": {},
+          "additionalProperties": true
         }
-       },
-       {
-        "widget": {
-         "table": {
-          "bind": "/textures",
-          "row_id": "id",
-          "columns": [
-           {
-            "key": "name",
-            "label": "Texture",
-            "unit": null
-           },
-           {
-            "key": "detail",
-            "label": "Depth",
-            "unit": null
-           }
+      }
+    ],
+    "commands": [
+      "inspect.measure",
+      "solid.box",
+      "sketch.create",
+      "sketch.spline.control_knots",
+      "sketch.finish",
+      "surface.loft",
+      "solid.split_body",
+      "solid.remove",
+      "browser.visibility",
+      "browser.group",
+      "browser.find",
+      "browser.move",
+      "timeline.group",
+      "plugin.preview",
+      "solid.extrude",
+      "sketch.inspect",
+      "solid.combine",
+      "document.inspect",
+      "solid.move",
+      "storage.get",
+      "storage.patch",
+      "timeline.delete",
+      "timeline.roll_to",
+      "solid.pattern.rectangular",
+      "surface.stitch",
+      "surface.trim",
+      "sketch.create3d",
+      "sketch.spline3d.control_point"
+    ],
+    "limits": {
+      "fuel": 100000000000,
+      "memory_mib": 128,
+      "deadline_ms": 30000,
+      "host_calls": 256
+    },
+    "ribbon_groups": [
+      {
+        "label": "Patterns",
+        "icon": "icons/curve-generator.svg",
+        "entries": [
+          "raindrops",
+          "ocean-waves",
+          "wind-on-sand",
+          "wood-grain",
+          "hammered",
+          "hills-and-valleys",
+          "voronoi-cells",
+          "show-textures"
+        ]
+      }
+    ],
+    "data_format": 1,
+    "listeners": [
+      {
+        "entry": "show-textures",
+        "on": [
+          "design.changed"
+        ]
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "panels": [
+        {
+          "id": "textures",
+          "title": "Textures",
+          "zones": [
+            "right",
+            "left",
+            "bottom"
           ],
-          "select": "single",
-          "on_select": null,
-          "on_edit": "edit"
-         }
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Edit",
+                      "icon": null,
+                      "entry": "edit"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/textures",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "name",
+                        "label": "Texture",
+                        "unit": null
+                      },
+                      {
+                        "key": "detail",
+                        "label": "Depth",
+                        "unit": null
+                      }
+                    ],
+                    "select": "single",
+                    "on_select": null,
+                    "on_edit": "edit"
+                  }
+                }
+              }
+            ]
+          },
+          "initially_visible": false
         }
-       }
-      ]
-     }
+      ],
+      "workspaces": []
     }
-   ],
-   "workspaces": []
+  },
+  "updates": {
+    "github": "trentster/curve-generator"
   }
- }
 }

@@ -50,18 +50,18 @@ fn pt(v: &Value) -> Option<[f64; 2]> {
 /// Build the region from a `sketch.inspect` reply and a profile index.
 /// The sketch must lie flat (parallel to XY); its curves are mapped to world X and Y.
 pub fn from_inspect(sk: &Value, index: u64) -> Result<Region, String> {
-    let plane = sk.get("world_plane").or_else(|| sk.get("plane")).ok_or("area: the sketch has no plane")?;
+    let plane = sk.get("world_plane").or_else(|| sk.get("plane")).ok_or("region: The sketch has no plane")?;
     let v3 = |k: &str| -> Option<[f64; 3]> {
         let a = plane.get(k)?.as_array()?;
         Some([a.first()?.as_f64()?, a.get(1)?.as_f64()?, a.get(2)?.as_f64()?])
     };
     let (o, xd, yd) = (
-        v3("origin").ok_or("area: bad sketch plane")?,
-        v3("x_dir").ok_or("area: bad sketch plane")?,
-        v3("y_dir").ok_or("area: bad sketch plane")?,
+        v3("origin").ok_or("region: The sketch's plane can't be read")?,
+        v3("x_dir").ok_or("region: The sketch's plane can't be read")?,
+        v3("y_dir").ok_or("region: The sketch's plane can't be read")?,
     );
     if xd[2].abs() > 1e-6 || yd[2].abs() > 1e-6 {
-        return Err("area: draw the area's sketch on the top face or a flat XY plane".into());
+        return Err("region: Draw the shape's sketch on the top face or a flat XY plane".into());
     }
     let w = |p: [f64; 2]| -> [f64; 2] { [o[0] + p[0] * xd[0] + p[1] * yd[0], o[1] + p[0] * xd[1] + p[1] * yd[1]] };
 
@@ -69,7 +69,7 @@ pub fn from_inspect(sk: &Value, index: u64) -> Result<Region, String> {
         .get("profiles")
         .and_then(Value::as_array)
         .and_then(|a| a.iter().find(|p| p.get("index").and_then(Value::as_u64) == Some(index)))
-        .ok_or("area: that profile is gone from its sketch; pick it again")?;
+        .ok_or("region: That shape is gone from its sketch; pick it again")?;
     let mut ids: Vec<String> = prof
         .get("curves")
         .and_then(Value::as_array)
@@ -95,15 +95,15 @@ pub fn from_inspect(sk: &Value, index: u64) -> Result<Region, String> {
         let c = curves
             .iter()
             .find(|c| c.get("id").and_then(Value::as_str) == Some(id.as_str()))
-            .ok_or_else(|| format!("area: curve {id} not found"))?;
+            .ok_or_else(|| format!("region: Curve {id} not found"))?;
         match c.get("type").and_then(Value::as_str).unwrap_or("") {
             "line" => {
-                let (a, b) = (pt(&c["start_at"]).ok_or("area: bad line")?, pt(&c["end_at"]).ok_or("area: bad line")?);
+                let (a, b) = (pt(&c["start_at"]).ok_or("region: A line in the sketch can't be read")?, pt(&c["end_at"]).ok_or("region: A line in the sketch can't be read")?);
                 poly(vec![a, b], &mut segs);
             }
             "circle" => {
-                let cc = pt(&c["center_at"]).ok_or("area: bad circle")?;
-                let r = c["radius"].as_f64().ok_or("area: bad circle")?;
+                let cc = pt(&c["center_at"]).ok_or("region: A circle in the sketch can't be read")?;
+                let r = c["radius"].as_f64().ok_or("region: A circle in the sketch can't be read")?;
                 let n = 120;
                 poly((0..=n).map(|k| {
                     let a = 2.0 * PI * k as f64 / n as f64;
@@ -111,9 +111,9 @@ pub fn from_inspect(sk: &Value, index: u64) -> Result<Region, String> {
                 }).collect(), &mut segs);
             }
             "arc" => {
-                let cc = pt(&c["center_at"]).ok_or("area: bad arc")?;
-                let r = c["radius"].as_f64().ok_or("area: bad arc")?;
-                let (s, e) = (pt(&c["start_at"]).ok_or("area: bad arc")?, pt(&c["end_at"]).ok_or("area: bad arc")?);
+                let cc = pt(&c["center_at"]).ok_or("region: A arc in the sketch can't be read")?;
+                let r = c["radius"].as_f64().ok_or("region: A arc in the sketch can't be read")?;
+                let (s, e) = (pt(&c["start_at"]).ok_or("region: A arc in the sketch can't be read")?, pt(&c["end_at"]).ok_or("region: A arc in the sketch can't be read")?);
                 let a0 = (s[1] - cc[1]).atan2(s[0] - cc[0]);
                 let mut a1 = (e[1] - cc[1]).atan2(e[0] - cc[0]);
                 while a1 <= a0 {
@@ -138,14 +138,14 @@ pub fn from_inspect(sk: &Value, index: u64) -> Result<Region, String> {
                     .map(|a| a.iter().filter_map(pt).collect())
                     .unwrap_or_default();
                 if pts.len() < 2 {
-                    return Err(format!("area: curve {id} is a kind this version can't read"));
+                    return Err(format!("region: Curve {id} is a kind this version can't read"));
                 }
                 poly(pts, &mut segs);
             }
         }
     }
     if segs.len() < 2 {
-        return Err("area: the picked profile has no outline".into());
+        return Err("region: The picked shape has no outline".into());
     }
     let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
     for s in &segs {

@@ -6,5 +6,7 @@ cargo build --release --lib --target wasm32-unknown-unknown
 out=dist/curve-generator
 rm -rf "$out"; mkdir -p "$out"
 wasm-tools component new target/wasm32-unknown-unknown/release/curve_generator.wasm -o "$out/plugin.wasm"
-cp plugin.json "$out/"; cp -r icons "$out/"
+# (the manifest ships compact: SolidCraft caps it at 64 KiB; the repo keeps it readable)
+python3 -c 'import json,sys; json.dump(json.load(open("plugin.json")), open(sys.argv[1], "w"), separators=(",", ":"), ensure_ascii=False)' "$out/plugin.json"
+cp -r icons "$out/"
 echo "built $out"
