@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+The first full release.
+- Help pages for every pattern, with pictures, in docs/help. Every setting in the dialog links to its page ("More about this field").
+- Tested on SolidCraft 0.57 and 0.58.
+
 ## 0.8.13
 - Fix: a texture's slice sketches now really go into its "CG1 slices" folder (0.8.12 made the folder but left it empty).
 

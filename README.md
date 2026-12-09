@@ -2,10 +2,12 @@
 
 Organic 3D textures for [SolidCraft](https://github.com/tangency-labs/solidcraft): raindrop ripples,
 ocean waves, wind-blown sand, wood grain, hammered dents, hills and valleys, and Voronoi cells, carved into or raised from a flat face. The result is real,
-editable CAD (a smooth B-spline surface), so it exports cleanly to STEP for CNC and to STL or 3MF
-for 3D printing.
+editable CAD (a smooth B-spline surface), so it exports cleanly to STEP, STL or 3MF for however
+you make the part.
 
 ![The seven patterns, as built in SolidCraft](docs/patterns.png)
+
+**[Help](docs/help/README.md):** how to use it, every pattern with pictures, and what to do if a texture won't build.
 
 ## Install
 
@@ -13,10 +15,10 @@ for 3D printing.
 2. In SolidCraft: **Plugins ▸ Install plugin…** and pick the zip. (SolidCraft 0.55 and later can
    also install straight from GitHub: **Install from URL…** and paste `trentster/curve-generator`;
    it then offers new versions on the plugin's card.) It asks for no files, no network
-   and no clock: only ordinary modelling commands, its own data in the design (each texture's
-   settings) and your last-used settings.
+   and no clock: only ordinary modelling commands and its own data in the design (each texture's
+   settings).
 
-You need SolidCraft 0.55 or newer.
+You need SolidCraft 0.55 or newer. Tested on 0.57 and 0.58.
 
 ## Use
 
@@ -60,10 +62,10 @@ too close for the depth, the line under it says what would work.
 Each pattern adds its own settings: Number of drops (0 = fill the face), Ring reach and Droplet
 positions for Raindrops; Wave direction, Choppiness and Second swell for Ocean waves; Wind
 direction, Dune steepness and Branching for Wind on sand; Grain direction, Knots, Knot size, Knot
-spacing, Grain waviness and Knot positions for Wood grain; Style (Rounded, Crisp, Deep wall or
-Faceted), Dent size mix, Dent overlap, Blow angle and Blow direction for Hammered; Small bumps,
+spacing, Grain waviness and Knot positions for Wood grain; Style (Rounded, Crisp, Deep wall,
+Faceted or Cross peen), Dent size mix, Dent overlap, Blow angle and Blow direction for Hammered; Small bumps,
 Sharp peaks and Contour steps for Hills and valleys; Style (Paving: flat cells with straight-walled
-grooves; Pebbles: domed cells; Ridges: thin ridges with flat floors) and Groove width (the whole
+grooves; Pebbles: cells rising to a point; Ridges: thin ridges with flat floors) and Groove width (the whole
 groove or ridge) for Voronoi cells. Picked positions replace the count.
 
 ### Tiles: bigger panels
@@ -104,7 +106,9 @@ The texture is a height for every point of the face. The plugin cuts it into up 
 each to a cubic B-spline sharing one knot vector, and lets SolidCraft's Surface Loft join them into
 one smooth skin. (Tiles: one seamless tile's loft runs three slices past its ends and is trimmed back, its
 copies are stitched into one skin, and the face is split once.) Split Body then cuts the part with the skin. Everything lands in one timeline
-folder, with the slices and skin hidden. In Cut mode the face is skimmed 0.05 mm so the skin never
+folder, with the slices and skin hidden and the slice sketches in one browser folder. If
+SolidCraft's geometry fails on a shape, the plugin takes that try back and builds once more with
+the slices in one 3D sketch. In Cut mode the face is skimmed 0.05 mm so the skin never
 grazes it.
 
 Each pattern is one height function in `src/patterns.rs`; adding a pattern means adding one function,

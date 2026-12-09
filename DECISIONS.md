@@ -46,6 +46,7 @@ Read this file itself, not a summary of it, before changing the plugin.
 
 ## Versions
 - 0.8.x while testing; 1.0 is the final, working first release. Bump the version on every build.
+- 1.0.0 released 9 Dec 2026 (full suite 133/133 and fuzz 30/30 on SolidCraft 0.58). From here: fixes only, as 1.0.x; new features as 1.1.
 
 ## Working with Mark
 - When a method keeps hitting limits, stop and question the method itself (test alternatives with
@@ -69,9 +70,10 @@ Read this file itself, not a summary of it, before changing the plugin.
 7. The spacing line only appears when there's a problem; silent when fine. Depth floor line stays.
 8. Help: one-sentence how-to lines under the tricky fields (Only inside sketch shape, Droplet /
    Knot positions, Repeat across/along, Edges match) in the next build.
-9. NOT BUILT YET — before 1.0: "More about this field" links (x-solidcraft-help) to short GitHub help pages with
-   plain steps and one still picture each (Claude captures via SolidCraft MCP once Mark okays
-   screenshots for it). No GIFs for now; no separate manual.
+9. Built for 1.0 — "More about this field" links (x-solidcraft-help) on every dialog field to short
+   GitHub help pages in docs/help/: an index, Using Curve Generator, one page per pattern, and If it
+   won't build. Pictures are drawn from the plugin's own surface maths (docs/help/pictures.py), so
+   they show what it builds and can be redrawn any time; no screenshots needed. No GIFs; no manual.
 10. New-panel error names the field and numbers ("New panel thickness (10 mm) must be more than
     the depth"), not "must be at least 0.5 mm more than the depth".
 11. Help lines recommend: draw the sketch first, then open the pattern (SolidCraft drops picks if
@@ -186,7 +188,7 @@ Read this file itself, not a summary of it, before changing the plugin.
     (Built: cells at least four grooves wide, about five cells across the face; 200 × 200 × 20 now
     gives 40 mm cells, 9 mm grooves, 4.5 mm deep; grooves are at least three slice gaps wide.)
 
-## Upstream reports (collect; submit all in one go after the working version is on GitHub)
+## Upstream reports (submitted by Mark on 9 Dec 2026 as 5 bug reports and 10 feature requests on tangency-labs/solidcraft; text in the "Curve Generator — reports for SolidCraft" doc)
 - A plugin dialog stays open when entering sketch mode, and its picks (Face) are dropped.
 - Plugin dialogs have no slider control (only shader/background plugins get sliders) — maybe.
 - Plugins can't mark a field red / show an error marker beside a field's name (only a muted line).
@@ -206,4 +208,9 @@ Read this file itself, not a summary of it, before changing the plugin.
   SolidCraft reports it as a crash with a bug report. Show it as a message instead. Also: let a
   toolbar button be greyed (enabled state), e.g. Edit until a row is picked.
 - inspect.overhang.report can't measure trimmed faces (it lists them as unchecked).
+- solid.split_body is ~4× slower in 0.58 than 0.57 when the tool is a larger stitched sheet
+  (Tiles, and faces over 300 mm done in pieces): a 100 × 100 × 10 block, Raindrops, Tiles 2 × 2
+  one-tile preview: split 2.0 s on 0.57 (smlib_split_body_by_sheet 1.6 s) vs 8.6 s on 0.58 (8.2 s
+  self time in kernel split_body); whole_curves: false doesn't help (8.8 s). Whole preview 8 s ->
+  15 s; Wood on 310 × 369 (pieces) 130 s -> 256 s. Single faces unchanged.
 - solid.split_body: let the caller choose which piece keeps the original body name (a textured part comes back as "Body1 (2)"; body.rename isn't part of the timeline, so renaming it back breaks later edits).
