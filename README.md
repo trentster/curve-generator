@@ -5,6 +5,10 @@ ocean waves, wind-blown sand, wood grain, hammered dents, hills and valleys, and
 editable CAD (a smooth B-spline surface), so it exports cleanly to STEP, STL or 3MF for however
 you make the part.
 
+[![Watch the demo on YouTube](https://img.youtube.com/vi/9M64gUXPflk/hqdefault.jpg)](https://youtu.be/9M64gUXPflk)
+
+▶ **[Watch the demo](https://youtu.be/9M64gUXPflk)**
+
 ![The seven patterns, as built in SolidCraft](docs/patterns.png)
 
 **[Help](docs/help/README.md):** how to use it, every pattern with pictures, and what to do if a texture won't build.

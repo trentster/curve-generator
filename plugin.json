@@ -1,7 +1,7 @@
 {
   "id": "curve-generator",
   "name": "Curve Generator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Organic 3D textures for flat faces: raindrop ripples, ocean waves, wind-blown sand, wood grain, hammered dents, hills and valleys, and Voronoi cells. Cut in or raised, as real editable surfaces, on faces of any size.",
   "capabilities": [
     "commands@0.2",

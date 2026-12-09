@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- README: a demo video. Tested on SolidCraft 0.59. (The plugin itself is unchanged.)
+
 ## 1.0.0
 The first full release.
 - Help pages for every pattern, with pictures, in docs/help. Every setting in the dialog links to its page ("More about this field").
