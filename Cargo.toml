@@ -1,6 +1,6 @@
 [package]
 name = "curve-generator"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 description = "Organic 3D textures (ripples, waves, sand) for SolidCraft faces"
 license = "MIT"

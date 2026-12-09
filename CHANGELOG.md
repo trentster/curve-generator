@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- README: clearer install steps (download the zip, then File ▸ Plugins… ▸ Install plugin…). (The plugin itself is unchanged.)
+
 ## 1.0.1
 - README: a demo video. Tested on SolidCraft 0.59. (The plugin itself is unchanged.)
 

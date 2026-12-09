@@ -16,13 +16,16 @@ you make the part.
 ## Install
 
 1. Download `curve-generator-<version>.zip` from the [latest release](../../releases/latest).
-2. In SolidCraft: **Plugins ▸ Install plugin…** and pick the zip. (SolidCraft 0.55 and later can
-   also install straight from GitHub: **Install from URL…** and paste `trentster/curve-generator`;
-   it then offers new versions on the plugin's card.) It asks for no files, no network
-   and no clock: only ordinary modelling commands and its own data in the design (each texture's
-   settings).
+2. In SolidCraft, open **File ▸ Plugins…**, click **Install plugin…** and pick the zip.
+3. Review what it asks for and approve it. It asks for no files, no network and no clock: only
+   ordinary modelling commands and its own data in the design (each texture's settings).
 
-You need SolidCraft 0.55 or newer. Tested on 0.57 and 0.58.
+Or, without downloading: in **File ▸ Plugins…** click **Install from URL…**, paste
+`https://github.com/trentster/curve-generator` and click **Review package**.
+
+SolidCraft offers new versions on the plugin's card in **File ▸ Plugins…** when they're released.
+
+You need SolidCraft 0.55 or newer. Tested on 0.57, 0.58 and 0.59.
 
 ## Use
 
