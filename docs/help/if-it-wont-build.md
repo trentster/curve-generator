@@ -8,7 +8,7 @@ The dialog checks your settings as you change them. A line starting with ⚠ und
 
 The texture is built as one smooth surface and then used to cut the part. If its sides get too steep, SolidCraft's surface tools can't make the cut. So the sides of a texture may be at most 72° from flat (64° for Ocean waves).
 
-How steep a texture is depends on two things together: how **deep** it is, and how **close together** its features are. A deep texture with features close together has steep sides; spread the features apart, or make it shallower, and the sides get gentler. The line under **Texture depth** always shows how steep the sides are.
+How steep a texture is depends on two things together: how **deep** it is, and how **close together** its features are. A deep texture with features close together has steep sides; spread the features apart, or make it shallower, and the sides get gentler. If a texture would be too steep, the ⚠ line under **Texture depth** says so.
 
 ## The messages
 
@@ -30,7 +30,7 @@ How steep a texture is depends on two things together: how **deep** it is, and h
 ## Other things you might see
 
 - **Preview takes a while with Tiles.** It's working: a tiled preview takes several seconds, and SolidCraft doesn't show a progress sign yet.
-- **Yellow warning on a "skin join" step** (with Tiles): SolidCraft warns that a joined surface "remains open". That surface is meant to be open; the texture is fine.
+- **Yellow warning on a "skin join" step** (with Tiles, on SolidCraft before 0.60): SolidCraft warns that a joined surface "remains open". That surface is meant to be open; the texture is fine.
 - **Thin lines across the texture where tiles meet:** SolidCraft draws each tile's edge. The surface is smooth across them.
 - **The preview is solid red:** SolidCraft shows cut faces in red. To see the texture's shape, turn off Preferences ▸ Graphics ▸ "Show removed material in red".
 - **It still won't build:** try Quality **Draft**, a slightly bigger spacing, or a different Shuffle number. If it keeps failing, please [report it](https://github.com/trentster/curve-generator/issues) with the pattern, the block size and your settings.

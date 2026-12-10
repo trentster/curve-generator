@@ -17,6 +17,9 @@ Read this file itself, not a summary of it, before changing the plugin.
 - The limit is shown up front, with an instant face check. Never make the user wait for an error.
 
 ## Dialog
+- 1.0.5 (Mark): a clean dialog. Lines under fields only for problems (⚠) and why a field is greyed;
+  how to use a setting is its tooltip (schema description). No live steepness/floor readout. One help
+  link (x-solidcraft-help) per dialog, on Face, to the help index.
 - Per-pattern spacing names (Ring spacing, Wave spacing, Dune spacing, Grain spacing, Hill width,
   Cell size, Hammer diameter) and the full plain-name set (Texture depth, Randomness, Shuffle,
   Tiles / Tiles across / Tiles along, Edges match, Fade at edges, Quality, Carve or raise, ...).
@@ -46,6 +49,11 @@ Read this file itself, not a summary of it, before changing the plugin.
 
 ## Versions
 - 0.8.x while testing; 1.0 is the final, working first release. Bump the version on every build.
+- 1.0.3 (10 Dec 2026): surface.stitch allow_open (SolidCraft 0.60 fixed upstream report 4; older
+  versions ignore the option). Full suite 133/133 on 0.60, where the overhang check now measures
+  trimmed faces too (upstream report 14 fixed). 0.60 also accepts 50+ curves in surface.boundary
+  (report 12), but a 50-slice texture test failed its fit ("a curve that turns very sharply"): trial
+  the boundary method properly in 1.1 before using it.
 - 1.0.0 released 9 Dec 2026 (full suite 133/133 and fuzz 30/30 on SolidCraft 0.58). From here: fixes only, as 1.0.x; new features as 1.1.
 
 ## Working with Mark
@@ -70,7 +78,9 @@ Read this file itself, not a summary of it, before changing the plugin.
 7. The spacing line only appears when there's a problem; silent when fine. Depth floor line stays.
 8. Help: one-sentence how-to lines under the tricky fields (Only inside sketch shape, Droplet /
    Knot positions, Repeat across/along, Edges match) in the next build.
-9. Built for 1.0 — "More about this field" links (x-solidcraft-help) on every dialog field to short
+9. Built for 1.0 (1.0.3: links kept only on Face, Texture depth, the spacing and Tiles; one under
+   every field doubled the dialog's height and cluttered it) — "More about this field" links
+   (x-solidcraft-help) to short
    GitHub help pages in docs/help/: an index, Using Curve Generator, one page per pattern, and If it
    won't build. Pictures are drawn from the plugin's own surface maths (docs/help/pictures.py), so
    they show what it builds and can be redrawn any time; no screenshots needed. No GIFs; no manual.
@@ -214,3 +224,14 @@ Read this file itself, not a summary of it, before changing the plugin.
   self time in kernel split_body); whole_curves: false doesn't help (8.8 s). Whole preview 8 s ->
   15 s; Wood on 310 × 369 (pieces) 130 s -> 256 s. Single faces unchanged.
 - solid.split_body: let the caller choose which piece keeps the original body name (a textured part comes back as "Body1 (2)"; body.rename isn't part of the timeline, so renaming it back breaks later edits).
+
+### Next batch (collect; Mark submits them all together at the end)
+- Clicking a plugin's ribbon button (or menu item) while its dialog is open opens a second copy of
+  the dialog. Built-in tools close their dialog instead (Extrude clicked twice closes it). Found on
+  0.60 with Raindrops.
+- In a plugin dialog tall enough to scroll, the scroll bar is drawn over the checkboxes on the right
+  (e.g. Tiles, Preview all tiles, Edges match), covering them. Found on 0.60.
+- A tall plugin dialog extends over the app's title bar instead of staying inside the app window
+  (screenshot 10 Dec, Raindrops on 0.60).
+- Let a plugin set the text of its field help link (x-solidcraft-help shows "More about this field",
+  which doesn't say it opens a web page). E.g. "x-solidcraft-help-label": "Help pages (opens in browser)".

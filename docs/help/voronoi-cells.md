@@ -21,7 +21,7 @@ Natural cells: paving stones, pebbles, or a web of ridges.
 - **Ridges:** thin ridges along the cell borders, with flat floors between.
 
 **Tips**
-- The groove's walls set how steep the texture is, so deeper grooves must be wider. The line under Groove width says how narrow they can be at your depth.
+- The groove's walls set how steep the texture is, so deeper grooves must be wider. If they're too narrow, the ⚠ line under Groove width says how narrow they can be at your depth.
 - For clear cells, keep the grooves well narrower than the cells. The dialog starts with cells about four grooves wide.
 
 The settings every pattern shares are in [Using Curve Generator](using.md).

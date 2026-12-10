@@ -25,7 +25,7 @@ Or, without downloading: in **File ▸ Plugins…** click **Install from URL…*
 
 SolidCraft offers new versions on the plugin's card in **File ▸ Plugins…** when they're released.
 
-You need SolidCraft 0.55 or newer. Tested on 0.57, 0.58 and 0.59.
+You need SolidCraft 0.55 or newer. Tested on 0.57 to 0.60.
 
 ## Use
 
@@ -47,16 +47,16 @@ setting for what it does.
 (Ring spacing, Wave spacing, Dune spacing, Grain spacing, Hill width, Cell size, or Hammer
 diameter) is the distance from one crest to the next. The two go together: the further apart the
 crests, the deeper they can go, because no slope may be steeper than 72° (64° for Ocean waves):
-SolidCraft's surfaces fail on steeper ones. The line under Texture depth always shows how steep your
-texture's sides are against that limit.
+SolidCraft's surfaces fail on steeper ones. If a texture would be too steep, a ⚠ line under Texture
+depth says so and what to change.
 
 When you pick a face, the plugin fills in a depth of half the block and a spacing to match, at
 slopes of about 45°, so it looks right straight away; set the floor you need for however you'll
 make the part. Type your own depth and the spacing follows it, as close as safely buildable (so a
 40 mm block with a 5 mm floor is just "35" in Texture depth); type your own spacing and it stays.
 Every dialog opens fresh; close and reopen it to start over.
-The line under Texture depth shows the floor left (or, raised, the height added). If a spacing is
-too close for the depth, the line under it says what would work.
+The dialog stays clean: lines appear under a setting only when it won't build (⚠, saying what would
+work) or when it's greyed out (saying why). Hover over a setting for what it does.
 
 | Setting | What it does |
 |---|---|
@@ -84,8 +84,7 @@ up to 300 × 300 mm and must be rectangular. Preview shows one tile, quickly; ti
 tiles** to see the whole panel (it can take minutes). Tiles can't be combined with a sketch shape, picked
 positions or Fade at edges; those grey out.
 
-A face you've already modelled bigger than 300 mm is done in pieces automatically (the line under
-Face says so). Patterns with features that stand out (Wood grain knots, Raindrops) show the repeat;
+A face you've already modelled bigger than 300 mm is done in pieces automatically. Patterns with features that stand out (Wood grain knots, Raindrops) show the repeat;
 the others hide it well.
 
 **Edges match** on a single block makes a panel whose edges match, so several panels made

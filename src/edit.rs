@@ -267,21 +267,20 @@ pub fn dialog_patch<R: Runner>(r: &mut R, entry: &str, values: &Value, last: Opt
                 patch.insert(k.into(), json!({"visible": false}));
             }
             let rec = recipe(r, &tag);
-            let name = rec.as_ref().map(|x| x.name.clone()).unwrap_or(tag.clone());
             let tl = timeline(r);
             let later = later_features(&tl, &tag);
-            let mut hint = format!("Rebuilds {name} where it is, on the same face and area.");
+            let mut field = json!({"enabled": false});
             if !later.is_empty() {
                 let shown: Vec<&str> = later.iter().take(3).map(String::as_str).collect();
                 let more = if later.len() > 3 { format!(" and {} more", later.len() - 3) } else { String::new() };
-                hint.push_str(&format!(
-                    " Warning: {} later feature{} ({}{more}) will be rebuilt on the new texture and may fail.",
+                field["hint"] = json!(format!(
+                    "⚠ {} later feature{} ({}{more}) will be rebuilt on the new texture and may fail.",
                     later.len(),
                     if later.len() == 1 { "" } else { "s" },
                     shown.join(", ")
                 ));
             }
-            patch.insert("replace".into(), json!({"enabled": false, "hint": hint}));
+            patch.insert("replace".into(), field);
             if rec.as_ref().map(|x| !x.new_panel()).unwrap_or(false) {
                 for k in ["panel_width", "panel_length", "panel_thickness"] {
                     patch.insert(k.into(), json!({"visible": false}));
@@ -323,7 +322,7 @@ pub fn dialog_patch<R: Runner>(r: &mut R, entry: &str, values: &Value, last: Opt
                 p.size = spacing;
             }
             tiles_and_face(r, kind, &from, &p, &b, &mut patch, &mut lines);
-            fixed_lines(kind, &p, &mut patch, &mut lines);
+            picked_positions(kind, &p, &mut patch, &mut lines);
             for (k, hint) in lines.0 {
                 let h = merge(patch.get(&k), json!({"hint": hint}));
                 patch.insert(k, h);
@@ -479,8 +478,6 @@ fn depth_and_spacing(kind: Kind, values: &Value, p: &Params, b: &Block, new: boo
         let what = if at.cell_style == crate::patterns::CellStyle::Ridges { "ridges" } else { "grooves" };
         if at.groove + 1e-9 < narrowest {
             lines.set("groove", format!("⚠ Too narrow for {depth:.1} mm deep: {what} can be as narrow as {narrowest:.1} mm."));
-        } else {
-            lines.set("groove", format!("At {depth:.1} mm deep, {what} can be as narrow as {narrowest:.1} mm."));
         }
     }
     if new && kind == Kind::Wood && (p.knots > 0 || !p.drop_points.is_empty()) {
@@ -496,10 +493,11 @@ fn depth_and_spacing(kind: Kind, values: &Value, p: &Params, b: &Block, new: boo
     // size, and wide enough that the face (or one tile, or a piece of a big face) fits in one go
     let mut want = smart::spacing_for(&at, depth, aim).unwrap_or(smart::spacing_value(&at));
     want = want.max(if kind == Kind::Hammered { 16.0 } else { crate::tuning(kind).0 });
+    // (one block or piece at a time; with Tiles it must also repeat, which allows a little less detail)
     let mut q = at.clone();
+    q.seamless = at.seamless || at.tiles_x * at.tiles_y > 1;
     q.tiles_x = 1;
     q.tiles_y = 1;
-    q.seamless = false;
     let pm = (0.03 * pw.max(pl)).max(1.0);
     q.size = to_size(want);
     q.hammer_diameter = want;
@@ -525,32 +523,21 @@ fn depth_and_spacing(kind: Kind, values: &Value, p: &Params, b: &Block, new: boo
         None if new => want,
         None => smart::spacing_value(p),
     };
-    // the steepness readout, always under Texture depth
+    // Depth: a line only when it won't build (too steep, or deeper than the block)
     let mut now_p = at.clone();
     now_p.size = to_size(spacing);
     now_p.hammer_diameter = spacing;
     let est = smart::estimate_slope(&now_p);
     let limit = crate::max_slope(&now_p);
-    let steep = format!(" Steepest sides: about {:.0}° (max {limit:.0}°).", est.min(89.0));
     if est > limit + 0.5 {
         lines.set("depth", format!("⚠ Too steep: sides about {:.0}° (max {limit:.0}°). Less depth, or see below.", est.min(89.0)));
     }
-    // Lines. Depth: what it leaves (Carve) or adds (Raise).
-    if p.mode == crate::Mode::Cut {
-        let floor = b.thick - depth;
-        if !b.thick.is_finite() {
-            lines.set("depth", format!("Steepest sides:{}", steep.trim_start_matches(" Steepest sides:")));
-        } else if floor < 0.5 {
-            let what = if b.picked { "block" } else { "new panel" };
-            lines.set("depth", format!("⚠ Deeper than the {what}, which is {:.1} mm thick.", b.thick));
-            if !b.picked {
-                lines.set("panel_thickness", "⚠ Thinner than the Texture depth, see above.");
-            }
-        } else {
-            lines.set("depth", format!("Block {:.1} mm thick: {depth:.1} mm deep leaves a {floor:.1} mm floor.{steep}", b.thick));
+    if p.mode == crate::Mode::Cut && b.thick.is_finite() && b.thick - depth < 0.5 {
+        let what = if b.picked { "block" } else { "new panel" };
+        lines.set("depth", format!("⚠ Deeper than the {what}, which is {:.1} mm thick.", b.thick));
+        if !b.picked {
+            lines.set("panel_thickness", "⚠ Thinner than the Texture depth, see above.");
         }
-    } else {
-        lines.set("depth", format!("Adds {depth:.1} mm on top of the face.{steep}"));
     }
     // Spacing: only when there's a problem.
     let mut ok = at.clone();
@@ -595,20 +582,15 @@ fn tiles_and_face<R: Runner>(r: &mut R, kind: Kind, from: &Value, p: &Params, b:
         None
     });
     let on = p.tiles_x * p.tiles_y > 1 || from.get("tiles").and_then(Value::as_bool).unwrap_or(false);
-    match tiles_off {
-        Some(why) => {
-            patch.insert("tiles".into(), json!({"enabled": false}));
-            lines.set("tiles", why);
-        }
-        None => lines.set("tiles", "Repeats this block to make a bigger panel."),
+    if let Some(why) = tiles_off {
+        patch.insert("tiles".into(), json!({"enabled": false}));
+        lines.set("tiles", why);
     }
     if on && tiles_off.is_none() && from.get("preview_tiles").and_then(Value::as_bool).unwrap_or(false) {
         lines.set("preview_tiles", "⚠ Previewing all tiles can take several minutes.");
     }
     if on && tiles_off.is_none() {
         lines.set("seamless", "Tiles always match.");
-    } else {
-        lines.set("seamless", "For separate panels laid side by side.");
     }
     // the tile (or piece) the texture is built on
     let mult = on && tiles_off.is_none() && p.tiles_x * p.tiles_y > 1;
@@ -630,11 +612,6 @@ fn tiles_and_face<R: Runner>(r: &mut R, kind: Kind, from: &Value, p: &Params, b:
             if mult {
                 lines.set("tiles", "⚠ Clashes with Ring reach, see above.");
             }
-        } else {
-            lines.set("ring_spread", format!("Up to {most:.0} mm with these {what}."));
-        }
-        if mult {
-            lines.set("drops", format!("{n_drops} in each tile, {} in all.", n_drops * (tx * ty) as usize));
         }
     }
     if tiled {
@@ -656,42 +633,24 @@ fn tiles_and_face<R: Runner>(r: &mut R, kind: Kind, from: &Value, p: &Params, b:
             }
         }
     }
-    // the line under Face (or New panel width)
+    // Face (or New panel width): a line only when the face is too detailed to build in one go
     let mut q = p.clone();
     q.tiles_x = tx;
     q.tiles_y = ty;
     let m = (0.03 * tw.max(tl)).max(1.0);
-    let line = match crate::one_pass(&q, tw + 2.0 * m, tl + 2.0 * m) {
-        Err(need) if !(over && need.is_infinite()) => {
+    if let Err(need) = crate::one_pass(&q, tw + 2.0 * m, tl + 2.0 * m) {
+        if !(over && need.is_infinite()) {
             let fp = crate::patterns::Footprint { x0: 0.0, x1: tw, y0: 0.0, y1: tl };
             let msg = too_big(&q, &fp, need);
             let msg = msg.split_once(": ").map(|(_, m)| m.to_string()).unwrap_or(msg);
-            format!("⚠ {msg}.")
+            lines.set(at, format!("⚠ {msg}."));
         }
-        _ if mult => format!(
-            "Panel {:.0} × {:.0} mm: {tx} × {ty} tiles of {:.0} × {:.0} mm.",
-            b.w * tx as f64,
-            b.l * ty as f64,
-            b.w,
-            b.l
-        ),
-        _ if over => format!("Face {:.0} × {:.0} mm: done in {tx} × {ty} pieces.", b.w, b.l),
-        _ => format!("Face {:.0} × {:.0} mm: fits in one go.", b.w, b.l),
-    };
-    if b.picked || line.starts_with('⚠') || mult || over {
-        lines.set(at, line);
     }
 }
 
-/// How-to lines that are always there (they explain what a field needs).
-fn fixed_lines(kind: Kind, p: &Params, patch: &mut Map<String, Value>, lines: &mut Lines) {
-    lines.set("region", "Draw a closed shape in a sketch on the face first, then pick it here.");
-    lines.set("drop_points", "Draw points in a sketch on the face first, then pick them here.");
-    lines.set("seed", "Each number is a different arrangement; the same number gives the same result.");
-    if kind == Kind::Hills {
-        lines.set("terraces", "0 = smooth hills. Otherwise, how many flat steps from lowest to highest, like a contour map: more steps are thinner.");
-    }
-    // picked positions replace the count
+/// Picked positions replace the count, which greys out and says why. (How to use each setting is
+/// its tooltip: lines under fields are only for problems and for why a setting is greyed.)
+fn picked_positions(kind: Kind, p: &Params, patch: &mut Map<String, Value>, lines: &mut Lines) {
     let n = p.drop_points.len();
     if n > 0 {
         let field = if kind == Kind::Wood { "knots" } else { "drops" };

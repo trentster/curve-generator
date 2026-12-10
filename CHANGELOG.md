@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.6
+- Face's tooltip says that "More about this field" opens the Curve Generator help in your browser.
+
+## 1.0.5
+- Clean dialogs: lines under settings appear only when a setting won't build (⚠) or is greyed out (saying why). What each setting does is in its tooltip; hover over it. One help link, on Face.
+- Fix: ticking Tiles on an untouched Wood grain dialog warned "too detailed"; the suggested spacing now allows for Tiles, so untouched settings build.
+
+## 1.0.4
+- Shorter dialogs: the "More about this field" help link now appears only on Face, Texture depth, the pattern's spacing and Tiles, instead of under every setting.
+
+## 1.0.3
+- Tiles no longer show a yellow "remains open" warning in the timeline (SolidCraft 0.60 and later; earlier versions build as before).
+- Tested on SolidCraft 0.60.
+
 ## 1.0.2
 - README: clearer install steps (download the zip, then File ▸ Plugins… ▸ Install plugin…). (The plugin itself is unchanged.)
 

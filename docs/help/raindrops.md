@@ -15,6 +15,6 @@ Rings spreading from drops on still water.
 
 **Tips**
 - A single drop in the centre: Number of drops 1, Randomness 0.
-- With Tiles, a long Ring reach makes every tile add up rings from many copies, which is slow. The line under Ring reach says how far it can go.
+- With Tiles, a long Ring reach makes every tile add up rings from many copies, which is slow. If it's too far, the ⚠ line under Ring reach says how far it can go.
 
 The settings every pattern shares are in [Using Curve Generator](using.md).

@@ -1,7 +1,7 @@
 {
   "id": "curve-generator",
   "name": "Curve Generator",
-  "version": "1.0.2",
+  "version": "1.0.6",
   "description": "Organic 3D textures for flat faces: raindrop ripples, ocean waves, wind-blown sand, wood grain, hammered dents, hills and valleys, and Voronoi cells. Cut in or raised, as real editable surfaces, on faces of any size.",
   "capabilities": [
     "commands@0.2",
@@ -27,7 +27,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -39,7 +39,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -58,8 +58,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "drop_points": {
               "type": "array",
@@ -78,8 +77,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/raindrops.md"
+              }
             },
             "mode": {
               "type": "string",
@@ -95,8 +93,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -105,8 +102,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -115,8 +111,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -125,8 +120,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -136,8 +130,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "size": {
               "type": "number",
@@ -146,8 +139,7 @@
               "default": 12,
               "minimum": 3,
               "maximum": 60,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/raindrops.md"
+              "unit": "mm"
             },
             "drops": {
               "type": "integer",
@@ -155,8 +147,7 @@
               "description": "0 = enough drops to fill the face",
               "default": 0,
               "minimum": 0,
-              "maximum": 200,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/raindrops.md"
+              "maximum": 200
             },
             "ring_spread": {
               "type": "number",
@@ -165,8 +156,7 @@
               "default": 40,
               "minimum": 2,
               "maximum": 300,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/raindrops.md"
+              "unit": "mm"
             },
             "variation": {
               "type": "number",
@@ -175,8 +165,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -184,16 +173,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -205,8 +192,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -218,8 +204,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -229,8 +214,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -240,8 +224,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -255,8 +238,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -276,8 +258,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",
@@ -302,7 +283,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -314,7 +295,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -333,8 +314,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "mode": {
               "type": "string",
@@ -350,8 +330,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -360,8 +339,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -370,8 +348,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -380,8 +357,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -391,8 +367,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "size": {
               "type": "number",
@@ -401,8 +376,7 @@
               "default": 15,
               "minimum": 4,
               "maximum": 80,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/ocean-waves.md"
+              "unit": "mm"
             },
             "direction": {
               "type": "number",
@@ -411,8 +385,7 @@
               "default": 0,
               "minimum": 0,
               "maximum": 180,
-              "unit": "°",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/ocean-waves.md"
+              "unit": "°"
             },
             "choppiness": {
               "type": "number",
@@ -421,8 +394,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/ocean-waves.md"
+              "unit": "%"
             },
             "swell": {
               "type": "number",
@@ -431,8 +403,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/ocean-waves.md"
+              "unit": "%"
             },
             "variation": {
               "type": "number",
@@ -441,8 +412,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -450,16 +420,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -471,8 +439,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -484,8 +451,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -495,8 +461,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -506,8 +471,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -521,8 +485,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -542,8 +505,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",
@@ -568,7 +530,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -580,7 +542,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -599,8 +561,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "mode": {
               "type": "string",
@@ -616,8 +577,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -626,8 +586,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -636,8 +595,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -646,8 +604,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -657,8 +614,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "size": {
               "type": "number",
@@ -667,8 +623,7 @@
               "default": 20,
               "minimum": 5,
               "maximum": 80,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wind-on-sand.md"
+              "unit": "mm"
             },
             "wind_direction": {
               "type": "number",
@@ -677,8 +632,7 @@
               "default": 0,
               "minimum": 0,
               "maximum": 360,
-              "unit": "°",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wind-on-sand.md"
+              "unit": "°"
             },
             "steepness": {
               "type": "number",
@@ -687,8 +641,7 @@
               "default": 60,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wind-on-sand.md"
+              "unit": "%"
             },
             "branching": {
               "type": "number",
@@ -697,8 +650,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wind-on-sand.md"
+              "unit": "%"
             },
             "variation": {
               "type": "number",
@@ -707,8 +659,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -716,16 +667,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -737,8 +686,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -750,8 +698,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -761,8 +708,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -772,8 +718,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -787,8 +732,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -808,8 +752,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",
@@ -834,7 +777,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -846,7 +789,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -865,8 +808,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "drop_points": {
               "type": "array",
@@ -885,8 +827,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              }
             },
             "mode": {
               "type": "string",
@@ -902,8 +843,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -912,8 +852,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -922,8 +861,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -932,8 +870,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -943,8 +880,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "size": {
               "type": "number",
@@ -953,8 +889,7 @@
               "default": 8,
               "minimum": 2,
               "maximum": 40,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              "unit": "mm"
             },
             "grain_direction": {
               "type": "number",
@@ -963,8 +898,7 @@
               "default": 90,
               "minimum": 0,
               "maximum": 180,
-              "unit": "deg",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              "unit": "deg"
             },
             "knots": {
               "type": "integer",
@@ -972,8 +906,7 @@
               "description": "How many knots the grain flows around; 0 = clear grain",
               "default": 2,
               "minimum": 0,
-              "maximum": 60,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              "maximum": 60
             },
             "knot_size": {
               "type": "number",
@@ -982,8 +915,7 @@
               "default": 14,
               "minimum": 3,
               "maximum": 150,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              "unit": "mm"
             },
             "knot_spread": {
               "type": "number",
@@ -992,8 +924,7 @@
               "default": 70,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              "unit": "%"
             },
             "figure": {
               "type": "number",
@@ -1002,8 +933,7 @@
               "default": 40,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/wood-grain.md"
+              "unit": "%"
             },
             "variation": {
               "type": "number",
@@ -1012,8 +942,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -1021,16 +950,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -1042,8 +969,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -1055,8 +981,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -1066,8 +991,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -1077,8 +1001,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -1092,8 +1015,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -1113,8 +1035,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",
@@ -1139,7 +1060,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -1151,7 +1072,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -1170,8 +1091,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "mode": {
               "type": "string",
@@ -1187,8 +1107,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -1197,8 +1116,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -1207,8 +1125,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -1217,8 +1134,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -1228,8 +1144,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "hammer_diameter": {
               "type": "number",
@@ -1238,8 +1153,7 @@
               "default": 16,
               "minimum": 3,
               "maximum": 150,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hammered.md"
+              "unit": "mm"
             },
             "hammer_style": {
               "type": "string",
@@ -1267,8 +1181,7 @@
                   "const": "cross_peen",
                   "title": "Cross peen"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hammered.md"
+              ]
             },
             "size_variation": {
               "type": "number",
@@ -1277,8 +1190,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hammered.md"
+              "unit": "%"
             },
             "overlap": {
               "type": "number",
@@ -1287,8 +1199,7 @@
               "default": 50,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hammered.md"
+              "unit": "%"
             },
             "blow_angle": {
               "type": "number",
@@ -1297,8 +1208,7 @@
               "minimum": 0,
               "maximum": 45,
               "unit": "°",
-              "description": "0 = straight down; higher = blows that lean, digging in deep on one side and ramping out on the other",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hammered.md"
+              "description": "0 = straight down; higher = blows that lean, digging in deep on one side and ramping out on the other"
             },
             "blow_direction": {
               "type": "number",
@@ -1307,8 +1217,7 @@
               "minimum": 0,
               "maximum": 360,
               "unit": "°",
-              "description": "Which way the blows lean, from the X axis. With Randomness, each blow varies around it",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hammered.md"
+              "description": "Which way the blows lean, from the X axis. With Randomness, each blow varies around it"
             },
             "variation": {
               "type": "number",
@@ -1317,8 +1226,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -1326,16 +1234,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -1347,8 +1253,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -1360,8 +1265,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -1371,8 +1275,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -1382,8 +1285,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -1397,8 +1299,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -1418,8 +1319,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",
@@ -1444,7 +1344,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -1456,7 +1356,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -1475,8 +1375,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "mode": {
               "type": "string",
@@ -1492,8 +1391,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -1502,8 +1400,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -1512,8 +1409,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -1522,8 +1418,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -1533,8 +1428,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "size": {
               "type": "number",
@@ -1543,8 +1437,7 @@
               "default": 40,
               "minimum": 5,
               "maximum": 400,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hills-and-valleys.md"
+              "unit": "mm"
             },
             "roughness": {
               "type": "number",
@@ -1553,8 +1446,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hills-and-valleys.md"
+              "unit": "%"
             },
             "ridges": {
               "type": "number",
@@ -1563,8 +1455,7 @@
               "default": 0,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hills-and-valleys.md"
+              "unit": "%"
             },
             "terraces": {
               "type": "integer",
@@ -1572,8 +1463,7 @@
               "description": "0 = smooth hills. Otherwise, how many flat steps from lowest to highest, like a contour map: more steps are thinner. Steps make the risers between them steep.",
               "default": 0,
               "minimum": 0,
-              "maximum": 40,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hills-and-valleys.md"
+              "maximum": 40
             },
             "variation": {
               "type": "number",
@@ -1582,8 +1472,7 @@
               "default": 30,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/hills-and-valleys.md"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -1591,16 +1480,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -1612,8 +1499,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -1625,8 +1511,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -1636,8 +1521,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -1647,8 +1531,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -1662,8 +1545,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -1683,8 +1565,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",
@@ -1709,7 +1590,7 @@
             "target": {
               "type": "array",
               "title": "Face",
-              "description": "The flat top face to texture. Leave empty to make a new panel.",
+              "description": "The flat top face to texture. Leave empty to make a new panel. (More about this field opens the Curve Generator help in your browser.)",
               "maxItems": 1,
               "items": {
                 "type": "object"
@@ -1721,7 +1602,7 @@
                 ]
               },
               "x-solidcraft-section": "Placement",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/README.md"
             },
             "region": {
               "type": "array",
@@ -1740,8 +1621,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "mode": {
               "type": "string",
@@ -1757,8 +1637,7 @@
                   "const": "raise",
                   "title": "Raise from the face"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "panel_width": {
               "type": "number",
@@ -1767,8 +1646,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_length": {
               "type": "number",
@@ -1777,8 +1655,7 @@
               "default": 100,
               "minimum": 5,
               "maximum": 2000,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "panel_thickness": {
               "type": "number",
@@ -1787,8 +1664,7 @@
               "default": 10,
               "minimum": 0.5,
               "maximum": 500,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "mm"
             },
             "depth": {
               "type": "number",
@@ -1798,8 +1674,7 @@
               "minimum": 0.05,
               "maximum": 500,
               "unit": "mm",
-              "x-solidcraft-section": "Pattern",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "x-solidcraft-section": "Pattern"
             },
             "size": {
               "type": "number",
@@ -1808,8 +1683,7 @@
               "default": 20,
               "minimum": 3,
               "maximum": 200,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/voronoi-cells.md"
+              "unit": "mm"
             },
             "cell_style": {
               "type": "string",
@@ -1829,8 +1703,7 @@
                   "const": "ridges",
                   "title": "Ridges"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/voronoi-cells.md"
+              ]
             },
             "groove": {
               "type": "number",
@@ -1839,8 +1712,7 @@
               "default": 3,
               "minimum": 0.3,
               "maximum": 50,
-              "unit": "mm",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/voronoi-cells.md"
+              "unit": "mm"
             },
             "variation": {
               "type": "number",
@@ -1849,8 +1721,7 @@
               "default": 60,
               "minimum": 0,
               "maximum": 100,
-              "unit": "%",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "unit": "%"
             },
             "seed": {
               "type": "integer",
@@ -1858,16 +1729,14 @@
               "description": "Change it for a new arrangement with the same settings",
               "default": 1,
               "minimum": 0,
-              "maximum": 1000000,
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              "maximum": 1000000
             },
             "tiles": {
               "type": "boolean",
               "title": "Tiles",
               "default": false,
               "description": "Repeat this block to make a bigger panel: a 200 × 200 mm block at 3 × 3 becomes 600 × 600 mm, with the texture running seamlessly across",
-              "x-solidcraft-section": "Tiles",
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              "x-solidcraft-section": "Tiles"
             },
             "tiles_x": {
               "type": "integer",
@@ -1879,8 +1748,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "tiles_y": {
               "type": "integer",
@@ -1892,8 +1760,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "preview_tiles": {
               "type": "boolean",
@@ -1903,8 +1770,7 @@
               "x-solidcraft-visible-when": {
                 "field": "tiles",
                 "eq": true
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#tiles-make-a-bigger-panel"
+              }
             },
             "seamless": {
               "type": "boolean",
@@ -1914,8 +1780,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "border_fade": {
               "type": "number",
@@ -1929,8 +1794,7 @@
               "x-solidcraft-enabled-when": {
                 "field": "tiles",
                 "eq": false
-              },
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              }
             },
             "detail": {
               "type": "string",
@@ -1950,8 +1814,7 @@
                   "const": "fine",
                   "title": "Fine"
                 }
-              ],
-              "x-solidcraft-help": "https://github.com/trentster/curve-generator/blob/main/docs/help/using.md#settings-every-pattern-shares"
+              ]
             },
             "replace": {
               "type": "string",

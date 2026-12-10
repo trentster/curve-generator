@@ -662,9 +662,11 @@ pub fn make_skin<R: Runner>(
     }
     let skin = if skins.len() > 1 {
         r.progress(0.86, "joining patches");
+        // (the skin is meant to be an open sheet: allow_open stops SolidCraft 0.60+ flagging it;
+        // earlier versions ignore the option)
         let res = r.run(
             "surface.stitch",
-            json!({"bodies": skins, "name": format!("CG{k} skin"), "body_name": "Curve Generator skin"}),
+            json!({"bodies": skins, "name": format!("CG{k} skin"), "body_name": "Curve Generator skin", "allow_open": true}),
         )?;
         feats.extend(feature_id(&res));
         created(&res).first().cloned().unwrap_or_else(|| skins[0].clone())
@@ -1364,7 +1366,7 @@ fn build_with<R: Runner>(r: &mut R, p: &Params, preview: bool, tag: Option<u32>,
         all.extend(created(&res).into_iter().filter(|b| b != &skin));
         let res = r.run(
             "surface.stitch",
-            json!({"bodies": all, "name": format!("CG{tag} skin join"), "body_name": "Curve Generator skin"}),
+            json!({"bodies": all, "name": format!("CG{tag} skin join"), "body_name": "Curve Generator skin", "allow_open": true}),
         )?;
         feats.extend(feature_id(&res));
         created(&res).first().cloned().unwrap_or(skin)

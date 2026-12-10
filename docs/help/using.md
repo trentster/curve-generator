@@ -9,7 +9,7 @@
 3. Tick **Preview** to see it on the part. Change settings and the preview follows.
 4. Click **OK**. The texture is cut into (or raised from) the face, and the steps are folded into one group in the timeline, such as "Raindrops 1".
 
-The dialog always starts with values that suit the face you picked and always build. The line under **Texture depth** shows how steep the texture's sides are, for example "Steepest sides: about 48° (max 72°)". If a setting won't build, the line under it starts with ⚠ and says what to change.
+The dialog always starts with values that suit the face you picked and always build. Hover over a setting to see what it does. If a setting won't build, a line starting with ⚠ appears under it and says what to change; if a setting is greyed out, a line says why.
 
 ## Settings every pattern shares
 
