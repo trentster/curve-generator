@@ -49,7 +49,7 @@ Read this file itself, not a summary of it, before changing the plugin.
 
 ## Versions
 - 0.8.x while testing; 1.0 is the final, working first release. Bump the version on every build.
-- Workshop (from 1.0.6): `solidcraft-workshop.json` lists the plugin. Each release, its `version` and
+- Workshop (from 1.0.7): `solidcraft-workshop.json` lists the plugin. Each release, its `version` and
   package asset name change with Cargo.toml and plugin.json (the release workflow refuses a mismatch).
   The Workshop reads files at the tag and picks up new non-prerelease releases about every 30 minutes.
   Pictures: cards crop to 4:3, so the cover is 2400×1800; docs/workshop/ holds it and the gallery.
