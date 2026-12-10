@@ -49,6 +49,10 @@ Read this file itself, not a summary of it, before changing the plugin.
 
 ## Versions
 - 0.8.x while testing; 1.0 is the final, working first release. Bump the version on every build.
+- Workshop (from 1.0.6): `solidcraft-workshop.json` lists the plugin. Each release, its `version` and
+  package asset name change with Cargo.toml and plugin.json (the release workflow refuses a mismatch).
+  The Workshop reads files at the tag and picks up new non-prerelease releases about every 30 minutes.
+  Pictures: cards crop to 4:3, so the cover is 2400×1800; docs/workshop/ holds it and the gallery.
 - 1.0.3 (10 Dec 2026): surface.stitch allow_open (SolidCraft 0.60 fixed upstream report 4; older
   versions ignore the option). Full suite 133/133 on 0.60, where the overhang check now measures
   trimmed faces too (upstream report 14 fixed). 0.60 also accepts 50+ curves in surface.boundary

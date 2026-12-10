@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "curve-generator",
+  "name": "Curve Generator",
+  "kind": "plugin",
+  "version": "1.0.6",
+  "licence": "MIT",
+  "min_app_version": "0.57.0",
+  "summary": "Organic 3D textures for flat faces: ripples, waves, sand, wood grain, hammered dents, hills and Voronoi cells. Carved or raised, as real surfaces.",
+  "description": "README.md",
+  "category": "generators",
+  "tags": [
+    "texture",
+    "pattern",
+    "surface",
+    "organic",
+    "wood-grain",
+    "waves",
+    "hammered",
+    "voronoi",
+    "terrain",
+    "seamless"
+  ],
+  "permissions": [
+    "commands:sketch",
+    "commands:surface",
+    "commands:solid",
+    "commands:browser",
+    "commands:timeline",
+    "commands:inspect",
+    "commands:document",
+    "settings"
+  ],
+  "files": [
+    {
+      "asset": "curve-generator-1.0.6.zip",
+      "role": "package"
+    },
+    {
+      "path": "docs/workshop/cover.png",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/01-in-solidcraft.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/02-raindrops.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/03-ocean-waves.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/04-wind-on-sand.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/05-wood-grain.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/06-hills-and-valleys.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/07-voronoi-cells.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/08-hammered.jpg",
+      "role": "image"
+    },
+    {
+      "path": "docs/workshop/09-hammered-cross-peen.jpg",
+      "role": "image"
+    }
+  ]
+}

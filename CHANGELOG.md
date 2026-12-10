@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.6
+- Listed on the SolidCraft Workshop: `solidcraft-workshop.json` and the pictures in `docs/workshop/`. The plugin itself is unchanged by this.
 - Face's tooltip says that "More about this field" opens the Curve Generator help in your browser.
 
 ## 1.0.5
