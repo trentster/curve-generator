@@ -3,7 +3,7 @@
   "id": "curve-generator",
   "name": "Curve Generator",
   "kind": "plugin",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "licence": "MIT",
   "min_app_version": "0.57.0",
   "summary": "Organic 3D textures for flat faces: ripples, waves, sand, wood grain, hammered dents, hills and Voronoi cells. Carved or raised, as real surfaces.",
@@ -29,11 +29,12 @@
     "commands:timeline",
     "commands:inspect",
     "commands:document",
-    "settings"
+    "commands:storage",
+    "commands:plugin"
   ],
   "files": [
     {
-      "asset": "curve-generator-1.0.7.zip",
+      "asset": "curve-generator-1.0.8.zip",
       "role": "package"
     },
     {

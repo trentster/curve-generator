@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.8
+- Workshop listing: the permissions now match what the plugin does (its own storage and preview; it never changes application settings). The plugin itself is unchanged from 1.0.6.
+
 ## 1.0.7
 - Listed on the SolidCraft Workshop: `solidcraft-workshop.json` and the pictures in `docs/workshop/`. The plugin itself is unchanged from 1.0.6.
 
